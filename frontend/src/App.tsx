@@ -9,31 +9,41 @@ function App() {
   const { state, analyzeFile, reset } = useAnalysis();
   const isUploading = state.status === "uploading";
   const result = state.status === "success" ? state.result : null;
+  const fileName = state.sourceFileName ?? "contract review";
+  const highRiskCount = result
+    ? result.clauses.filter((clause) => clause.risk_score >= 4).length
+    : 0;
 
   return (
-    <main className="app-shell">
-      <section className="hero-panel">
-        <div className="hero-panel__copy">
-          <p className="eyebrow">Contract Analyzer</p>
-          <h1>Scan contract risk before you sign.</h1>
-          <p className="hero-panel__lede">
-            Upload a PDF to inspect clause risk, surface contradictions, and
-            review the generated report in one focused flow.
-          </p>
-        </div>
+    <main className="rl-page">
+      <section className="rl-header">
+        <p className="rl-header__eyebrow">contract review</p>
+        <h1>{fileName}</h1>
+        <p className="rl-header__subtitle">
+          {state.status === "success"
+            ? "reviewed automatically, not legal advice"
+            : "upload a text-based pdf to surface clause risk, contradictions, and the generated report"}
+        </p>
 
-        <div className="hero-panel__notes">
-          <div className="note-card">
-            <span>Mock-first workflow</span>
-            <strong>Sample analysis is wired through the upload flow.</strong>
+        {result ? (
+          <div className="rl-stats">
+            <div className="rl-stat">
+              <p>total clauses</p>
+              <strong>{result.total}</strong>
+            </div>
+            <div className="rl-stat rl-stat--accent">
+              <p>high risk</p>
+              <strong>{highRiskCount}</strong>
+            </div>
+            <div className="rl-stat rl-stat--warning">
+              <p>contradictions</p>
+              <strong>{result.contradictions.length}</strong>
+            </div>
+            <button className="rl-button" type="button" onClick={reset}>
+              analyze another pdf
+            </button>
           </div>
-          <div className="note-card">
-            <span>Validation</span>
-            <strong>
-              PDF only, up to 10MB, with distinct error messaging.
-            </strong>
-          </div>
-        </div>
+        ) : null}
       </section>
 
       {state.error ? <ErrorBanner error={state.error} /> : null}
@@ -41,11 +51,7 @@ function App() {
       {isUploading ? <LoadingState fileName={state.sourceFileName} /> : null}
 
       {result ? (
-        <ResultsLayout
-          result={result}
-          fileName={state.sourceFileName}
-          onReset={reset}
-        />
+        <ResultsLayout result={result} />
       ) : !isUploading ? (
         <UploadDropzone onFileSelected={analyzeFile} isBusy={isUploading} />
       ) : null}

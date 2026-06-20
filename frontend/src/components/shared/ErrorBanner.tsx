@@ -6,11 +6,11 @@ interface ErrorBannerProps {
 
 export function ErrorBanner({ error }: ErrorBannerProps) {
   return (
-    <aside className={`error-banner error-banner--${error.code}`}>
+    <aside className={`rl-error rl-error--${error.code}`}>
       <div>
-        <p className="eyebrow">Upload error</p>
+        <p className="rl-section__eyebrow">upload error</p>
         <h2>
-          {error.code === "network" ? "Network issue" : `Code ${error.code}`}
+          {error.code === "network" ? "network issue" : `code ${error.code}`}
         </h2>
       </div>
       <p>{error.message}</p>

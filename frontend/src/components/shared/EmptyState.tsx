@@ -8,13 +8,13 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
-    <section className="state-card state-card--empty">
+    <section className="rl-note rl-note--empty">
       <div>
-        <p className="eyebrow">No data</p>
+        <p className="rl-section__eyebrow">no data</p>
         <h2>{title}</h2>
         <p>{description}</p>
       </div>
-      {action ? <div className="state-card__actions">{action}</div> : null}
+      {action ? <div className="rl-note__actions">{action}</div> : null}
     </section>
   );
 }

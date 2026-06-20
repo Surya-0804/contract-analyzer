@@ -31,26 +31,26 @@ export function UploadDropzone({
   }
 
   return (
-    <section className="upload-card">
+    <section className="rl-upload">
       <label
-        className={`dropzone ${isDragging ? "dropzone--active" : ""}`}
+        className={`rl-upload__dropzone ${isDragging ? "rl-upload__dropzone--active" : ""}`}
         htmlFor="contract-upload"
         onDragEnter={() => setIsDragging(true)}
         onDragLeave={() => setIsDragging(false)}
         onDragOver={(event) => event.preventDefault()}
         onDrop={onDrop}
       >
-        <div className="dropzone__badge">PDF only</div>
-        <h2>Drop a contract PDF here</h2>
-        <p>
+        <p className="rl-upload__eyebrow">upload</p>
+        <h2>drop a contract pdf here</h2>
+        <p className="rl-upload__copy">
           We validate the file type and size locally, then run the analysis flow
           against the current mock response.
         </p>
-        <div className="dropzone__actions">
-          <span className="button button--primary">
-            {isBusy ? "Analyzing..." : "Choose PDF"}
+        <div className="rl-upload__actions">
+          <span className="rl-button rl-button--primary">
+            {isBusy ? "analyzing..." : "choose pdf"}
           </span>
-          <span className="dropzone__hint">Max 10MB</span>
+          <span className="rl-upload__hint">max 10mb</span>
         </div>
         <input
           id="contract-upload"

@@ -17,18 +17,10 @@ export function ContradictionPanel({
   }
 
   return (
-    <section className="panel panel--accent">
-      <div className="panel__heading">
-        <div>
-          <p className="eyebrow">Cross-clause review</p>
-          <h2>Contradictions</h2>
-        </div>
-        <span className="panel__count panel__count--accent">
-          {contradictions.length}
-        </span>
-      </div>
+    <section className="rl-contradiction">
+      <p className="rl-contradiction__eyebrow">contradiction found</p>
 
-      <ul className="contradiction-list">
+      <ul className="rl-contradiction__list">
         {contradictions.map((item, index) => (
           <li key={`${index}-${item}`}>{item}</li>
         ))}

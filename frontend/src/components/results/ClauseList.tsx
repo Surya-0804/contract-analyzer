@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { Clause } from "../../types/contract";
-import { ClauseCard } from "./ClauseCard";
+import { ClauseEntry } from "./ClauseEntry";
+import { ClauseLedgerRow } from "./ClauseLedgerRow";
 import { EmptyState } from "../shared/EmptyState";
 
 interface ClauseListProps {
@@ -18,6 +19,20 @@ export function ClauseList({ clauses }: ClauseListProps) {
     });
   }, [clauses]);
 
+  const defaultExpandedIds = useMemo(
+    () => sortedClauses.slice(0, 2).map((clause) => clause.clause_id),
+    [sortedClauses],
+  );
+  const [expandedIds, setExpandedIds] = useState<number[]>(defaultExpandedIds);
+
+  function toggleClause(clauseId: number) {
+    setExpandedIds((current) =>
+      current.includes(clauseId)
+        ? current.filter((id) => id !== clauseId)
+        : [...current, clauseId],
+    );
+  }
+
   if (sortedClauses.length === 0) {
     return (
       <EmptyState
@@ -28,19 +43,27 @@ export function ClauseList({ clauses }: ClauseListProps) {
   }
 
   return (
-    <section className="panel">
-      <div className="panel__heading">
-        <div>
-          <p className="eyebrow">Clause review</p>
-          <h2>Risk-ranked clauses</h2>
-        </div>
-        <span className="panel__count">{sortedClauses.length}</span>
-      </div>
-
+    <section className="rl-section">
+      <p className="rl-section__eyebrow">clauses, ranked by risk</p>
       <div className="clause-list">
-        {sortedClauses.map((clause) => (
-          <ClauseCard key={clause.clause_id} clause={clause} />
-        ))}
+        {sortedClauses.map((clause) => {
+          const expanded = expandedIds.includes(clause.clause_id);
+
+          return expanded ? (
+            <ClauseEntry
+              key={clause.clause_id}
+              clause={clause}
+              onToggle={() => toggleClause(clause.clause_id)}
+            />
+          ) : (
+            <ClauseLedgerRow
+              key={clause.clause_id}
+              clause={clause}
+              expanded={expanded}
+              onToggle={() => toggleClause(clause.clause_id)}
+            />
+          );
+        })}
       </div>
     </section>
   );

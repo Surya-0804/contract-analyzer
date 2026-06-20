@@ -12,13 +12,8 @@ Backend returns (see `src/mocks/sampleAnalysis.json`):
 
 ```ts
 type ClauseType =
-  | "Non_Compete"
-  | "Notice_Period"
-  | "IP_Assignment"
-  | "Lock_In"
-  | "Compensation"
-  | "Liability"
-  | "Other";
+  | "Non_Compete" | "Notice_Period" | "IP_Assignment"
+  | "Lock_In" | "Compensation" | "Liability" | "Other";
 
 interface Clause {
   clause_id: number;
@@ -52,15 +47,17 @@ generic "something went wrong."
    10MB size check, loading state.
 3. **Results layout shell** — empty states for zero clauses / zero
    contradictions before filling in real cards.
-4. **Clause list + ClauseCard** — color-coded by `risk_score`.
+4. **Clause list** — `ClauseLedgerRow` (collapsed) first, then `ClauseEntry`
+   (expanded) with the margin note, per section 4.4. Build collapsed state
+   working for all 17 mock clauses before adding the expand interaction.
 5. **Contradiction panel**.
 6. **Final report renderer** (markdown → HTML).
 7. **Real API integration** — replace mock with `POST /api/v1/analyze`,
    wire real error states.
 8. **Polish pass** — empty/loading/error states, responsive layout.
 
-Tell the agent explicitly: _don't jump to step 7 before 1–6 are visually
-working against the mock JSON._ This keeps it from building blind.
+Tell the agent explicitly: *don't jump to step 7 before 1–6 are visually
+working against the mock JSON.* This keeps it from building blind.
 
 ---
 
@@ -81,16 +78,19 @@ src/
 │   │   ├── UploadDropzone.tsx
 │   │   └── UploadDropzone.css
 │   ├── results/
-│   │   ├── ResultsLayout.tsx       # orchestrates the three panels below
-│   │   ├── ClauseList.tsx
-│   │   ├── ClauseCard.tsx          # single clause, risk-colored
-│   │   ├── ContradictionPanel.tsx
-│   │   ├── FinalReport.tsx         # renders final_report markdown
-│   │   └── RiskBadge.tsx           # small reusable 1-5 badge
+│   │   ├── ResultsLayout.tsx       # orchestrates everything below
+│   │   ├── ClauseList.tsx          # sorts by risk_score desc, renders rows
+│   │   ├── ClauseLedgerRow.tsx     # collapsed: id, heading, circled score
+│   │   ├── ClauseEntry.tsx         # expanded: clause text + margin note
+│   │   ├── RiskCircle.tsx          # the circled score, used in both above
+│   │   ├── ContradictionPanel.tsx  # "torn note" treatment
+│   │   └── FinalReport.tsx         # renders final_report markdown
 │   └── shared/
 │       ├── ErrorBanner.tsx
 │       ├── LoadingState.tsx
 │       └── EmptyState.tsx
+├── styles/
+│   └── tokens.css             # --rl-* CSS variables from section 4.1
 ├── App.tsx                    # routes between Upload and Results state
 └── App.css
 ```
@@ -122,21 +122,134 @@ screen that changes mode, not multiple pages.
 
 ---
 
-## 4. Risk visualization rules (be explicit with the agent here)
+## 4. Visual design system — "carbon-copy redline"
 
-Risk score → color mapping, used consistently in `ClauseCard` and
-`RiskBadge`:
+Direction: a dark contract page styled like a carbon-copy document under a
+desk lamp, with risk shown as handwritten red-pen marginalia rather than
+colored badge pills. This is the signature element — don't dilute it by
+also adding generic colored chips elsewhere.
 
-- `1–2` → green / safe
-- `3` → amber / moderate
-- `4–5` → red / high risk
+### 4.1 Tokens
+
+Give the agent this literally — don't let it invent its own dark palette.
+
+```css
+:root {
+  --rl-bg:          #181B20; /* page background */
+  --rl-surface:     #1F2329; /* stat boxes, panels */
+  --rl-rule:        #2A3340; /* faint ruled lines + dividers */
+  --rl-border:      #4A535F; /* neutral box borders */
+  --rl-ink:         #E4E1D6; /* primary clause text, off-white */
+  --rl-ink-muted:   #8A92A0; /* secondary text, captions */
+  --rl-red:         #E2574C; /* high risk, 4-5, the "pen" color */
+  --rl-amber:       #D9A441; /* mid risk, 3 */
+  --rl-green:       #5FAE82; /* low risk, 1-2 */
+}
+```
+
+Risk score → color mapping (replaces generic green/amber/red badges):
+
+- `1–2` → `--rl-green`
+- `3` → `--rl-amber`
+- `4–5` → `--rl-red`
+
+This color always appears in two places per clause: the circled score in
+the margin, and the clause-id label above the clause text. Never introduce
+a third visual style (no extra badge pill) — the circle + label pairing is
+the whole system.
+
+### 4.2 Fonts
+
+Three fonts, three jobs. Load via Google Fonts in `index.html`:
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+```
+
+- `Special Elite` (typewriter) — eyebrows, labels, stat box numbers, clause-id tags. Always small, always sentence case or lowercase, never the main reading text.
+- `Source Serif 4` — clause headings and clause body text. This is what the user actually reads.
+- `Caveat` (handwriting) — margin annotations only. Risk notes, the contradiction card's heading. Never body copy.
+
+### 4.3 Layout pattern — ruled page + red margin rule
+
+The results page background uses a repeating horizontal line pattern to
+read as ruled paper, with a single vertical red rule near the left edge:
+
+```css
+.rl-page {
+  background-color: var(--rl-bg);
+  background-image: repeating-linear-gradient(
+    var(--rl-bg) 0px, var(--rl-bg) 27px,
+    var(--rl-rule) 27px, var(--rl-rule) 28px
+  );
+  position: relative;
+}
+.rl-page::before {
+  content: "";
+  position: absolute;
+  left: 54px; top: 0; bottom: 0; width: 1px;
+  background: var(--rl-red);
+  opacity: 0.6;
+}
+```
+
+Content sits in a single column with `padding-left: 80px` to clear the red
+rule, same as the mockup shown in chat.
+
+### 4.4 Clause layout — ledger vs. expanded (handles 17+ clauses)
+
+The mockup shows 2 clauses full-width with margin notes — that's the right
+look for a handful of clauses, but doesn't scale to a real contract with
+17 clauses without becoming a huge scroll of handwriting. Use two states:
+
+- **Ledger row (default)** — one line per clause: clause-id label, heading,
+  and the circled risk score, nothing else. Compact, scannable, sorted by
+  risk descending.
+- **Expanded entry (on click)** — the full mockup treatment: clause text
+  in `Source Serif 4`, the circled score, and the handwritten margin note
+  in `Caveat`, in the two-column grid from the mockup.
+
+Only auto-expand the highest-risk clause (or top 2-3) on load. Everything
+else starts collapsed. This keeps the handwriting motif feeling special
+instead of becoming visual noise at 17 rows.
+
+```
+ClauseList
+├── ClauseLedgerRow.tsx    # collapsed: id, heading, circled score
+└── ClauseEntry.tsx        # expanded: full mockup-style treatment
+```
+
+### 4.5 Mobile fallback
+
+The two-column `grid-template-columns: 1fr 150px` (clause text | margin
+note) only works above ~600px. Below that, stack the margin note directly
+under the clause text, still in `Caveat`, still colored by risk — just not
+side-by-side. Don't shrink the handwriting font below 15px to force the
+side-by-side layout to fit; that makes it illegible instead of charming.
+
+### 4.6 Accessibility
+
+The circled score and underline/strikethrough marks carry meaning, not
+just decoration — color and handwriting alone aren't enough:
+
+- Always render the numeric `risk_score` as real text inside the circle
+  (already in the mockup) — never an icon or color swatch alone.
+- The wavy red underline on flagged text is a visual flourish; the same
+  information must also exist in `risk_reasoning`, rendered as plain text
+  in the margin note, not only implied by the underline.
+- Circled score elements get `aria-label="Risk score: 4 of 5"`.
+
+### 4.7 Contradictions
+
+`ContradictionPanel` keeps the "torn note" treatment from the mockup —
+dashed amber border, slight rotation, `Caveat` heading — so it reads as a
+distinct artifact stapled onto the page, not just another clause card.
 
 Sort `ClauseList` by `risk_score` descending by default — the whole point
 of the tool is surfacing what matters first, don't make the user scan a
 PDF-order list to find the dangerous clause.
-
-`ContradictionPanel` should visually stand out (distinct from clause cards)
-since contradictions span multiple clauses, not one.
 
 ---
 
@@ -145,6 +258,12 @@ since contradictions span multiple clauses, not one.
 `final_report` is a markdown string from the backend. Don't hand-roll a
 parser. Use `react-markdown` (lightweight, no remark plugins needed for v1
 unless tables show up in real reports — check the sample first).
+
+Style the rendered output to match section 4 — `Source Serif 4` for body
+text, `Special Elite` for headings, `--rl-ink` / `--rl-ink-muted` for color.
+`react-markdown` renders plain elements (`h1`, `p`, `li`...) so this is
+just CSS targeting `.rl-report h1`, `.rl-report p`, etc. — no custom
+component overrides needed for v1.
 
 ```
 pnpm add react-markdown
@@ -156,12 +275,12 @@ pnpm add react-markdown
 
 Map backend status codes to specific, human messages — not "Error: 502":
 
-| Status          | UI message                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------------- |
-| 400             | "This PDF couldn't be read. Make sure it's a text-based PDF, under 10MB, with selectable text." |
-| 502             | "The analysis service returned an unexpected response. Try again in a moment."                  |
-| 503             | "The analysis service is busy right now. Please retry shortly."                                 |
-| network/timeout | "Couldn't reach the server. Check your connection and try again."                               |
+| Status | UI message |
+|---|---|
+| 400 | "This PDF couldn't be read. Make sure it's a text-based PDF, under 10MB, with selectable text." |
+| 502 | "The analysis service returned an unexpected response. Try again in a moment." |
+| 503 | "The analysis service is busy right now. Please retry shortly." |
+| network/timeout | "Couldn't reach the server. Check your connection and try again." |
 
 This goes in `ErrorBanner.tsx`, driven by the `error.code` from the hook.
 
