@@ -1,4 +1,4 @@
-# ── Contract Analyzer — Frontend Makefile ─────────────────────────────────────
+# -- Contract Analyzer -- Frontend Makefile ------------------------------------
 # Uses `pnpm` for all JavaScript operations.
 # Run `make help` to see available commands.
 

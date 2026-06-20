@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 ClauseType = Literal[
     "Non_Compete",
@@ -30,3 +30,11 @@ class EvaluatedClause(BaseModel):
 
 class EvaluateOutput(BaseModel):
     clauses: list[EvaluatedClause]
+
+    @model_validator(mode="before")
+    @classmethod
+    def _accept_bare_clause_list(cls, value: Any) -> Any:
+        """Accept either ``{"clauses": [...]}`` or a bare list from the model."""
+        if isinstance(value, list):
+            return {"clauses": value}
+        return value

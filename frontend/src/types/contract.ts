@@ -1,0 +1,38 @@
+export type ClauseType =
+  | "Non_Compete"
+  | "Notice_Period"
+  | "IP_Assignment"
+  | "Lock_In"
+  | "Compensation"
+  | "Liability"
+  | "Other";
+
+export interface Clause {
+  clause_id: number;
+  heading: string;
+  raw_text: string;
+  clause_type: ClauseType;
+  risk_score: 1 | 2 | 3 | 4 | 5;
+  risk_reasoning: string;
+}
+
+export interface AnalysisResult {
+  clauses: Clause[];
+  contradictions: string[];
+  final_report: string;
+  total: number;
+}
+
+export type AnalysisErrorCode = 400 | 502 | 503 | "network";
+
+export interface AnalysisError {
+  code: AnalysisErrorCode;
+  message: string;
+}
+
+export interface AnalysisState {
+  status: "idle" | "uploading" | "success" | "error";
+  result: AnalysisResult | null;
+  error: AnalysisError | null;
+  sourceFileName: string | null;
+}

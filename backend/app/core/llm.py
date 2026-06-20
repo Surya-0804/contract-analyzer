@@ -187,7 +187,11 @@ def sanitize_json_text(text: str) -> str:
 
 def parse_model_json(content: str, output_model: Type[BaseModel]) -> BaseModel:
     sanitized = sanitize_json_text(content)
-    parsed_json = json.loads(sanitized)
+    try:
+        parsed_json = json.loads(sanitized)
+    except json.JSONDecodeError:
+        decoder = json.JSONDecoder()
+        parsed_json, _ = decoder.raw_decode(sanitized.lstrip())
     return output_model.model_validate(parsed_json)
 
 

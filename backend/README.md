@@ -159,7 +159,7 @@ Analyzes one uploaded PDF contract.
 #### Error behavior
 
 - Returns `400` for non-PDF uploads, invalid PDFs, oversized files, or PDFs with no extractable text.
-- Returns `502` when the LLM returns invalid JSON.
+- Returns `502` when the LLM returns invalid or non-parseable JSON.
 - Returns `503` when the upstream model provider rate-limits requests.
 - Returns `502` for other provider-side HTTP failures surfaced by the LLM client.
 
