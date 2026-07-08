@@ -67,7 +67,8 @@ Centralizes model creation, JSON parsing, token estimation, and LLM error handli
 
 - `get_llm(...)` creates `ChatOpenAI` with JSON output enabled by default.
 - `estimate_tokens(...)` uses `tiktoken` to approximate prompt and document size.
-- `parse_model_json(...)` sanitizes model text before validating it with a Pydantic schema.
+- `parse_model_json(...)` sanitizes model text, accepts the first valid JSON value in the
+  response, and then validates it with a Pydantic schema.
 - `invoke_json_llm(...)` runs a prompt, parses JSON, and converts provider failures into backend-friendly exceptions.
 - `invoke_structured_llm(...)` supports LangChain structured output flows, though the current nodes use `invoke_json_llm(...)`.
 

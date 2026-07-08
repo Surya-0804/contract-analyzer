@@ -11,12 +11,14 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-json
+        exclude: '^(frontend/tsconfig.*\.json|frontend/node_modules/|backend/pyproject\.toml)$'
       - id: check-added-large-files
       - id: detect-private-key
 
   - repo: local
     hooks:
       - id: docs-updated
+        files: ^backend/
         name: docs updated
         entry: uv run python backend/scripts/check_docs_updated.py
         language: system

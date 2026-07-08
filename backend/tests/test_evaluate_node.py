@@ -79,6 +79,23 @@ def _evaluated_clause(
     )
 
 
+def test_evaluate_output_accepts_bare_list_payload():
+    result = EvaluateOutput.model_validate(
+        [
+            {
+                "clause_id": 1,
+                "clause_type": "Notice_Period",
+                "risk_score": 2,
+                "risk_reasoning": "Notice period is within a common range.",
+            }
+        ]
+    )
+
+    assert len(result.clauses) == 1
+    assert result.clauses[0].clause_id == 1
+    assert result.clauses[0].clause_type == "Notice_Period"
+
+
 @pytest.mark.asyncio
 async def test_enriches_clauses_and_preserves_existing_fields(
     base_state: ContractState,

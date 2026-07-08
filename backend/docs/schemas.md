@@ -55,6 +55,8 @@ Defines the evaluation schema for clause classification and risk scoring.
   `Non_Compete`, `Notice_Period`, `IP_Assignment`, `Lock_In`, `Compensation`, `Liability`, and `Other`.
 - Restricts `risk_score` to integers from 1 to 5.
 - Requires a short `risk_reasoning` string.
+- Accepts either a wrapped payload of the form `{"clauses": [...]}` or a bare list of
+  evaluated clause objects from the model.
 
 ### Pipeline fit
 

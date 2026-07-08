@@ -1,0 +1,145 @@
+{
+  "clauses": [
+    {
+      "clause_id": 1,
+      "heading": "Introduction",
+      "raw_text": "THIS AGREEMENT made and entered into this _______day of                      , 20 by and between the SANTA CRUZ COUNTY REGIONAL TRANSPORTATION COMMISSION, hereinafter called COMMISSION, and ________ ____, hereinafter called CONSULTANT for _________________ (services/project name)._",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This clause is purely introductory and defines the parties and date of the agreement. It does not contain any substantive terms that carry risk."
+    },
+    {
+      "clause_id": 2,
+      "heading": "Duties",
+      "raw_text": "A. CONSULTANT agrees to exercise special skill to accomplish the following results in a manner reasonably satisfactory to COMMISSION: ______________________________, as specified in Exhibit \n\n   - A: Scope of Services, which by this reference is incorporated herein. \n\n- B. CONSULTANT shall provide the personnel listed below to perform the above-specified services, which persons are hereby designated as key personnel under this Agreement. Name Firm Function Principal in Charge Project Manager \n\n- C. No person named in paragraph B of this Section, or his or her successor, shall be removed or replaced by CONSULTANT, nor shall his or her agreed-upon function hereunder be changed, without the prior written consent of COMMISSION.  Such consent shall not be unreasonably withheld.",
+      "clause_type": "Other",
+      "risk_score": 2,
+      "risk_reasoning": "This clause outlines the consultant's duties and requires the commission's written consent for changes to key personnel. While not inherently high risk, it introduces a dependency on the commission's approval which could lead to delays or disputes if unreasonably withheld."
+    },
+    {
+      "clause_id": 3,
+      "heading": "Consultant's Progress Reports and/or Meetings",
+      "raw_text": "1) The CONSULTANT shall submit written progress reports with each invoice. The report should be sufficiently detailed for the Contract Manager to determine if the CONSULTANT is performing to expectations or is on schedule; to provide communication of interim findings; and to sufficiently address any difficulties or special problems encountered, so remedies can be developed. \n\n- 2) The CONSULTANT’s Project Manager shall meet with the COMMISSION’s Contract Manager, as needed, to discuss progress on the contract.",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This clause details the reporting and meeting requirements for the consultant. It is standard procedural language and does not present significant risk."
+    },
+    {
+      "clause_id": 4,
+      "heading": "Compensation",
+      "raw_text": "In consideration for CONSULTANT accomplishing said result, COMMISSION agrees to pay CONSULTANT as follows: \n\n- A. Total payment is not to exceed $_____for time and materials at the rates and conditions set forth in Exhibit B: Fee Schedule, which by this reference is incorporated herein. \n\n- B. In no event, will the CONSULTANT be reimbursed for overhead costs at a rate that exceeds the overhead rate set forth in the Fee Schedule. \n\n- C. Transportation and subsistence costs shall not exceed the rates authorized to employees under current U.S. General Service Administration rules. \n\n- D. Reimbursable expenses will be billed by CONSULTANT and processed for payment upon approval of the Contract Manager. \n\n- E. Progress payments will be made no less than monthly in arrears based on satisfactory services provided and actual allowable incurred costs. A pro rata portion of the CONSULTANT’s fixed fee, if applicable, will be included in the monthly progress payments. If CONSULTANT fails to submit the required \n\n_Page 1_ \n\ndeliverable items according to the schedule set forth in the Scope of Services, the COMMISSION may delay payment and/or terminate this Agreement in accordance with the provisions of Section 4 of this Agreement. \n\n- F. No payment will be made prior to approval of any work, nor for any work performed prior to approval of this Agreement. \n\n- G. CONSULTANT shall not exceed milestone cost estimates as shown in Exhibit B, except with the prior written approval of the Contract Manager. \n\n- H. The CONSULTANT will be reimbursed after receipt by the COMMISSION’s Contract Manager of itemized invoices. Invoices shall be submitted no later than 45calendar days after the performance of work for which the CONSULTANT is billing. Invoices shall be mailed to the COMMISSION’s Contract Manager at the following address: \n\nSCCRTC, 1523 Pacific Ave, Santa Cruz, CA, 95060 \n\nThe invoices must include the following information: \n\n      1. Labor (staff name, hours charged, hourly billing rate, current charges and cumulative charges) performed during the billing period by task; \n\n      2. Itemized expenses incurred during the billing period; \n\n      3. Total invoice/payment requested; \n\n      4. Total amount previously paid under this Agreement; \n\n      5. Report of expenditures by CONSULTANT and subconsultants for each task and subtask or milestone and estimated percentage completion by such divisions of work; \n\n      6. Written progress reports, in a format to be mutually agreed upon, that is sufficiently detailed for the Contract Manager to determine if the CONSULTANT is performing to expectations and is on schedule; provides communication of interim findings; addresses any difficulties or special problems encountered, so remedies can be developed; and other information as requested by COMMISSION. \n\n      7. CONSULTANT's final invoice must be submitted within 60-calendar days after acceptance of the CONSULTANT’s work by the Contract Manager. \n\n   - I. For personnel subject to prevailing wage rates as described in the California Labor Code, all salary increases, which are the direct result of changes in the prevailing wage rates are reimbursable.",
+      "clause_type": "Compensation",
+      "risk_score": 2,
+      "risk_reasoning": "This clause details the compensation structure, including a not-to-exceed amount and reimbursement for expenses. The risk is moderate as it relies on 'satisfactory services' and 'allowable incurred costs' which could be subject to interpretation. The clause also allows the commission to delay payment if deliverables are not met, which is a standard risk mitigation for the client."
+    },
+    {
+      "clause_id": 5,
+      "heading": "Term",
+      "raw_text": "This Agreement shall take effect on (DATE); contingent upon prior approval by the COMMISSION governing board, and the CONSULTANT shall commence work after notification to proceed by the COMMISSION’S Contract Manager. The Agreement shall end on (DATE), unless earlier terminated or extended by contract amendment. The CONSULTANT is advised that this Agreement is not binding and enforceable until it is fully executed and approved by the COMMISSION's board.",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This clause defines the term of the agreement and its effective date, contingent on board approval. It is standard administrative language and does not pose a significant risk."
+    },
+    {
+      "clause_id": 6,
+      "heading": "Early Termination",
+      "raw_text": "A. COMMISSION may terminate this Agreement for its convenience any time, in whole or part, by giving CONSULTANT thirty-day (30-day) written notice thereof.  Within thirty days of the COMMISSION's receipt of CONSULTANT's final billing, COMMISSION shall pay CONSULTANT its allowable costs incurred to date of termination and those allowable costs determined by COMMISSION to be reasonably necessary to effect such termination. Thereafter, CONSULTANT shall have no further claims against COMMISSION under this Agreement. \n\n- B. COMMISSION may terminate this Agreement for CONSULTANT's default if a federal or state proceeding for the relief of debtors is undertaken by or against CONSULTANT, or CONSULTANT's \n\n_Page 2_ \n\nprincipal, or if CONSULTANT or CONSULTANT's principal makes an assignment for the benefit of creditors, or if CONSULTANT breaches any term(s) or violates any provision(s) of this Agreement and does not cure such breach or violation within ten (10) days after written notice thereof by COMMISSION.  CONSULTANT shall be liable for any and all reasonable costs incurred by COMMISSION as a result of such default, including but not limited to reprocurement costs of the same or similar services defaulted by CONSULTANT under this Agreement. \n\n- C. CONSULTANT may terminate this Agreement by giving the COMMISSION at least one hundred and twenty (120) days advance written notice.  CONSULTANT shall be liable for any and all reasonable costs incurred by COMMISSION as a result of such default, including but not limited to reprocurement costs of the same or similar services defaulted or not provided by CONSULTANT under this Agreement.",
+      "clause_type": "Other",
+      "risk_score": 3,
+      "risk_reasoning": "This clause outlines termination conditions. The commission can terminate for convenience with 30 days' notice and pay for costs incurred. The consultant can terminate with 120 days' notice and is liable for costs incurred by the commission due to default. The 120-day notice period for the consultant is substantial and the liability for default is a moderate risk."
+    },
+    {
+      "clause_id": 7,
+      "heading": "Indemnification for Damages, Taxes and Contributions",
+      "raw_text": "CONSULTANT shall exonerate, indemnify, defend, and hold harmless the COMMISSION (which for the purpose of this Agreement shall include, without limitation, its officers, agents, employees and volunteers) from and against: \n\n   - A. Any and all claims, demands, losses, damages, defense costs, or liability of any kind or nature which COMMISSION may sustain or incur or which may be imposed upon it for injury to or death of persons, or damage to property which arise out of, pertain to, or relate to CONSULTANT’S negligence, recklessness, or willful misconduct under the terms of this Agreement. Such indemnification includes any damage to the person(s), or property(ies) of CONSULTANT and third persons. \n\n   - B. Any and all Federal, State and Local taxes, charges, fees, or contributions required to be paid with respect to CONSULTANT and CONSULTANT’S officers, employees and agents engaged in the performance of this Agreement (including, without limitation, unemployment insurance, social security and payroll tax withholding).",
+      "clause_type": "Liability",
+      "risk_score": 4,
+      "risk_reasoning": "This clause requires the consultant to indemnify, defend, and hold harmless the commission from any and all claims, losses, damages, or liability arising from the consultant's negligence, recklessness, or willful misconduct. This is a broad indemnification that could expose the consultant to significant financial risk, especially as it covers claims related to the consultant's own property damage and potentially third-party claims."
+    },
+    {
+      "clause_id": 8,
+      "heading": "Insurance",
+      "raw_text": "CONSULTANT, at its sole cost and expense, for the full term of this Agreement, and any extensions thereof, shall obtain and maintain at minimum compliance with all of the following insurance coverage(s) and requirements.  Such insurance coverage shall be primary coverage as respects COMMISSION and any insurance or self-insurance maintained by COMMISSION shall be excess of CONSULTANT’S insurance coverage and shall not contribute to it. \n\nIf CONSULTANT utilizes one or more subconsultants in the performance of this Agreement, CONSULTANT shall obtain and maintain Independent CONSULTANT’s Insurance as to each subconsultant or otherwise provide evidence of insurance coverage from each subconsultant equivalent to that required of CONSULTANT in this Agreement.",
+      "clause_type": "Other",
+      "risk_score": 2,
+      "risk_reasoning": "This clause mandates that the consultant maintain specific insurance coverage at their own expense. While standard practice, the requirement for primary coverage and the potential for subconsultant insurance add a layer of complexity and cost, representing a moderate risk for the consultant."
+    },
+    {
+      "clause_id": 9,
+      "heading": "Types of Insurance and Minimum Limits",
+      "raw_text": "- 1) Workers’ Compensation in the minimum statutorily required coverage amounts.  This insurance coverage shall not be required if the CONSULTANT has no employees and certifies to this fact by initialing here . \n\n- 2) Automobile Liability Insurance for each of CONSULTANT’S vehicles used in the performance of this Agreement, including owned, non-owned (e.g. owned by CONSULTANT’S employees), leased or hired vehicles, in the minimum amount of $1,000,000 combined single limit per occurrence for bodily injury and property damage. This insurance coverage shall not be required if vehicle use by the CONSULTANT is not a material part of performance of this Agreement and CONSULTANT and COMMISSION both certify to this fact by initialing here /        . \n\n_Page 3_ \n\n- 3) Comprehensive or Commercial General Liability Insurance coverage in the minimum amount of one million dollars ($1,000,000) combined single limit (CSL), including coverage for: (a) bodily injury, (b) personal injury, (c) broad form property damage, (d) contractual liability, and (e) cross-liability. \n\n- 4) Professional Liability Insurance in the minimum amount of one million dollars ($1,000,000) combined single limit, if, and only if, this Subparagraph is initialed by CONSULTANT and COMMISSION __ / .",
+      "clause_type": "Other",
+      "risk_score": 2,
+      "risk_reasoning": "This clause specifies the types and minimum limits of insurance required, including Workers' Compensation, Automobile Liability, General Liability, and potentially Professional Liability. The specific amounts ($1,000,000) and types of coverage represent a moderate financial commitment and risk for the consultant."
+    },
+    {
+      "clause_id": 10,
+      "heading": "Other Insurance Provisions",
+      "raw_text": "- 1) If any insurance coverage required in this Agreement is provided on a “Claims Made” rather than “Occurrence” form, CONSULTANT agrees to maintain the required coverage for a period of three (3) years after the expiration of this Agreement (hereinafter “post agreement coverage”) and any extensions thereof.  CONSULTANT may maintain the required post agreement coverage by renewal or purchase of prior acts or tail coverage. This provision is contingent upon post agreement coverage being both available and reasonably affordable in relation to the coverage provided during the term of this Agreement. For purposes of interpreting this requirement, a cost not exceeding 100% of the last annual policy premium during the term of this Agreement in order to purchase prior acts or tail coverage for post agreement coverage shall be deemed to be reasonable. The COMMISSION will not be responsible for any premiums or assessments on the policy. \n\n- 2) All required Automobile and Comprehensive or Commercial General Liability Insurance shall be endorsed to contain the following clause: \n\n“Santa Cruz County Regional Transportation Commission, its officials, employees, agents and volunteers are added as an additional insured as respects the operations and activities of, or on behalf of, the named insured performed under Agreement with the Commission.” \n\n- 3) All required insurance policies shall be endorsed to contain the following clause: “This insurance shall not be canceled until after thirty (30) days prior written notice has been given to: \n\n**Santa Cruz County Regional Transportation Commission Attn: Yesenia Parra 1523 Pacific Avenue Santa Cruz, CA 95060** \n\n- 4) CONSULTANT agrees to provide its insurance broker(s) with a full copy of these insurance provisions and provide COMMISSION on or before the effective date of this Agreement with Certificates of Insurance for all required coverages. All Certificates of Insurance shall be delivered or sent to: \n\n**Santa Cruz County Regional Transportation Commission Attn: Yesenia Parra 1523 Pacific Avenue Santa Cruz, CA 95060** \n\n- 5) The CONSULTANT agrees that the insurance herein provided for, shall be in effect at all times during the term of this contract. In the event said insurance coverage expires at any time or times during the term of this contract, the CONSULTANT agrees to provide at least thirty (30) days prior notice to said expiration date; and a new Certificate of Insurance evidencing insurance coverage as provided for herein, for not less than either the remainder of the term of the contract, or for a period of not less than one (1) year. New Certificates of Insurance are subject to the approval of the COMMISSION.  In the event the CONSULTANT fails to keep in effect at all times insurance \n\n_Page 4_",
+      "clause_type": "Other",
+      "risk_score": 2,
+      "risk_reasoning": "This clause details additional insurance provisions, including 'Claims Made' coverage requirements, additional insured status for the commission, and notice periods for cancellation. The requirement for post-agreement coverage for 'Claims Made' policies, if applicable, and the strict notification procedures add complexity and potential risk if not managed carefully."
+    },
+    {
+      "clause_id": 11,
+      "heading": "Exhibit B: Fee Schedule",
+      "raw_text": "Each of the undersigned represents and warrants that he or she is duly authorized to execute and deliver this Agreement and that such execution is binding upon the entity for which he or she is executing this document. \n\nIN WITNESS WHEREOF, the parties hereto have caused this Agreement No. _______ to be executed on the date first written above.",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This clause appears to be a placeholder for the fee schedule and a statement of authority for execution. It does not contain substantive terms that carry risk."
+    },
+    {
+      "clause_id": 12,
+      "heading": "Consultant Signature",
+      "raw_text": "By: _______________________________ SIGNED PRINTED Company Name:  _____________ Address:             ______________ Telephone:(         ) __________ Fax: (         )  __________ Email:  ________________________",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This is a signature block for the consultant, containing standard contact information fields. It does not present any contractual risk."
+    },
+    {
+      "clause_id": 13,
+      "heading": "Santa Cruz County Regional Transportation Commission Signature",
+      "raw_text": "By: SIGNED _________________________________ PRINTED",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This is a signature block for the commission. It does not present any contractual risk."
+    },
+    {
+      "clause_id": 14,
+      "heading": "Approved as to Insurance",
+      "raw_text": "_________________________ Administrative Services Officer",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This is an approval line for insurance, indicating a review process. It does not contain substantive terms that carry risk."
+    },
+    {
+      "clause_id": 15,
+      "heading": "Approved as to Form",
+      "raw_text": "_________________________ COMMISSION Counsel",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This is an approval line for legal form, indicating a review process. It does not contain substantive terms that carry risk."
+    },
+    {
+      "clause_id": 16,
+      "heading": "Distribution",
+      "raw_text": " _RTC Fiscal & Contract Manager_ \n _CONSULTANT_",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This clause specifies the distribution of the executed document. It is administrative and does not carry risk."
+    },
+    {
+      "clause_id": 17,
+      "heading": "Document Path",
+      "raw_text": "_\\Rtcserv2\\shared\\CONTRACT\\MASTERCO\\Template\\MasterContracts.doc_",
+      "clause_type": "Other",
+      "risk_score": 1,
+      "risk_reasoning": "This clause indicates the document path, likely for internal tracking. It does not contain substantive terms that carry risk."
+    }
+  ],
+  "contradictions": [
+    "Clause 6 states COMMISSION may terminate for convenience by giving CONSULTANT thirty-day (30-day) written notice; Clause 10 states insurance shall not be canceled until after thirty (30) days prior written notice has been given to COMMISSION."
+  ],
+  "final_report": "# Contract Analysis Report\n\n## Executive Summary\n\nThis report analyzes the provided contract clauses, identifying key risks, contradictions, and safe provisions. The agreement outlines the terms of service between the SANTA CRUZ COUNTY REGIONAL TRANSPORTATION COMMISSION (COMMISSION) and a CONSULTANT. Key areas of focus include the consultant's duties, compensation, term, termination conditions, indemnification, and insurance requirements. Several clauses present moderate to high risk for the consultant, particularly regarding indemnification and termination.\n\n## High-Risk Clauses\n\n*   **Clause 7 (Indemnification for Damages, Taxes and Contributions):** This clause imposes a broad indemnification obligation on the CONSULTANT, requiring them to defend and hold harmless the COMMISSION from any claims, losses, or damages arising from the CONSULTANT's negligence, recklessness, or willful misconduct. This could expose the CONSULTANT to significant financial liability.\n*   **Clause 6 (Early Termination):** While the COMMISSION can terminate for convenience with 30 days' notice, the CONSULTANT can terminate with 120 days' notice and is liable for the COMMISSION's costs incurred due to default. The long notice period for the CONSULTANT and the potential liability for default represent a moderate risk.\n*   **Clause 4 (Compensation):** This clause details payment terms, including a not-to-exceed amount and expense reimbursement. The reliance on 'satisfactory services' and 'allowable incurred costs' could lead to disputes. The COMMISSION's ability to delay payment for unmet deliverables is a standard risk mitigation for the client.\n*   **Clause 8 (Insurance):** Requires the CONSULTANT to maintain specific insurance coverage at their own expense, including primary coverage and potential subconsultant insurance, adding complexity and cost.\n*   **Clause 9 (Types of Insurance and Minimum Limits):** Specifies minimum insurance coverage amounts ($1,000,000) for various types of liability, representing a moderate financial commitment for the CONSULTANT.\n*   **Clause 10 (Other Insurance Provisions):** Includes requirements for 'Claims Made' coverage, additional insured status for the COMMISSION, and strict notification procedures, which can add complexity and risk if not managed carefully.\n\n## Contradictions\n\n*   Clause 6 states the COMMISSION may terminate for convenience by giving the CONSULTANT thirty (30) days' written notice. Clause 10 states that insurance shall not be canceled until after thirty (30) days' prior written notice has been given to the COMMISSION. While not a direct contradiction, the timing of termination notice and insurance cancellation notice should be carefully coordinated to avoid potential gaps in coverage or misunderstandings.\n\n## Safe Clauses\n\n*   **Clause 1 (Introduction):** This clause is purely introductory, defining parties and the agreement date, and carries no substantive risk.\n*   **Clause 3 (Consultant's Progress Reports and/or Meetings):** Outlines standard reporting and meeting requirements, posing no significant risk.\n*   **Clause 5 (Term):** Defines the agreement's duration and effective date, contingent on board approval. This is standard administrative language.\n*   **Clause 11 (Exhibit B: Fee Schedule):** Appears to be a placeholder for fee details and a statement of authority, with no inherent risk.\n*   **Clauses 12, 13, 14, 15, 16, 17:** These clauses relate to signature blocks, approval lines, distribution, and document paths. They are administrative in nature and do not present contractual risks.\n\n## Disclaimer\n\nThis report is generated based on the provided text and risk annotations. It is not a substitute for professional legal advice. The interpretation of contract clauses can be complex, and parties should consult with legal counsel to ensure their rights and obligations are fully understood.",
+  "total": 17
+}
