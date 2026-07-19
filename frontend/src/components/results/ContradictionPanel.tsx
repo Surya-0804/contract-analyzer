@@ -1,4 +1,5 @@
 import { EmptyState } from "../shared/EmptyState";
+import { AlertTriangle } from "lucide-react";
 
 interface ContradictionPanelProps {
   contradictions: string[];
@@ -18,13 +19,15 @@ export function ContradictionPanel({
 
   return (
     <section className="rl-contradiction">
-      <p className="rl-contradiction__eyebrow">contradiction found</p>
-
-      <ul className="rl-contradiction__list">
-        {contradictions.map((item, index) => (
-          <li key={`${index}-${item}`}>{item}</li>
-        ))}
-      </ul>
+      <AlertTriangle className="rl-contradiction-icon" size={24} />
+      <div className="rl-contradiction__content">
+        <h3 className="rl-contradiction__eyebrow">contradictions found</h3>
+        <ul className="rl-contradiction__list">
+          {contradictions.map((item, index) => (
+            <li key={`${index}-${item}`}>{item}</li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
