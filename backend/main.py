@@ -11,6 +11,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.analyze import router as analyze_router
+from app.api.routes.chat import router as chat_router
+from app.api.routes.rewrite import router as rewrite_router
 from app.core.logging_utils import configure_logging, get_logger
 from app.middleware.request_logging import RequestLoggingMiddleware
 
@@ -60,3 +62,5 @@ async def health():
 
 
 app.include_router(analyze_router, prefix="/api/v1")
+app.include_router(rewrite_router, prefix="/api/v1")
+app.include_router(chat_router, prefix="/api/v1")

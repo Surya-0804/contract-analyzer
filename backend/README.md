@@ -13,6 +13,8 @@ The backend currently implements a narrow contract-analysis workflow:
 - LLM-based clause evaluation using a static knowledge base
 - LLM-based contradiction detection across clauses
 - LLM-based final markdown report generation
+- LLM-based auto-redlining / rewriting of risky clauses
+- LLM-based chat interactions for document Q&A
 
 The backend does not include persistent storage, user accounts, or live web research. It is not a general autonomous agent. The controller adds small agent-like behavior on top of a fixed set of pipeline nodes.
 
@@ -162,6 +164,16 @@ Analyzes one uploaded PDF contract.
 - Returns `502` when the LLM returns invalid or non-parseable JSON.
 - Returns `503` when the upstream model provider rate-limits requests.
 - Returns `502` for other provider-side HTTP failures surfaced by the LLM client.
+
+### `POST /api/v1/rewrite`
+
+Rewrites a high-risk clause into a more neutral and lower-risk version.
+Expects `clause_text` and `risk_reasoning` in the JSON body. Returns `rewritten_text` and `explanation`.
+
+### `POST /api/v1/chat`
+
+Conversational endpoint for the contract.
+Expects `session_id` and `question`. Uses the server's in-memory `SESSION_STORE` to reference the contract text and return a JSON `answer`.
 
 ## Limitations
 

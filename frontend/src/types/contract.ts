@@ -21,6 +21,16 @@ export interface AnalysisResult {
   contradictions: string[];
   final_report: string;
   total: number;
+  session_id?: string;
+}
+
+export interface ChatResponse {
+  answer: string;
+}
+
+export interface RewriteResponse {
+  rewritten_text: string;
+  explanation: string;
 }
 
 export type AnalysisErrorCode = 400 | 502 | 503 | "network";

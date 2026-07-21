@@ -1,14 +1,17 @@
-import { motion } from "framer-motion";
-import { FileText, AlertTriangle, ShieldAlert, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { FileText, AlertTriangle, ShieldAlert, RefreshCw, MessageSquare } from "lucide-react";
 import "./App.css";
 import { ErrorBanner } from "./components/shared/ErrorBanner";
 import { LoadingState } from "./components/shared/LoadingState";
 import { ResultsLayout } from "./components/results/ResultsLayout";
 import { UploadDropzone } from "./components/upload/UploadDropzone";
+import { ChatSidebar } from "./components/chat/ChatSidebar";
 import { useAnalysis } from "./hooks/useAnalysis";
 
 function App() {
   const { state, analyzeFile, reset } = useAnalysis();
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const isUploading = state.status === "uploading";
   const result = state.status === "success" ? state.result : null;
   const fileName = state.sourceFileName ?? "contract review";
@@ -94,6 +97,31 @@ function App() {
           <UploadDropzone onFileSelected={analyzeFile} isBusy={isUploading} />
         ) : null}
       </motion.div>
+
+      <AnimatePresence>
+        {result && result.session_id && !isChatOpen && (
+          <motion.button
+            className="chat-fab"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => setIsChatOpen(true)}
+            aria-label="Open Chat"
+          >
+            <MessageSquare size={24} />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {result && result.session_id && (
+        <ChatSidebar
+          sessionId={result.session_id}
+          isOpen={isChatOpen}
+          onClose={() => setIsChatOpen(false)}
+        />
+      )}
     </motion.main>
   );
 }

@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Info, AlertCircle, AlertTriangle } from "lucide-react";
 import type { Clause } from "../../types/contract";
 import { RiskBadge } from "./RiskBadge";
+import { ClauseRewrite } from "./ClauseRewrite";
 
 interface ClauseCardProps {
   clause: Clause;
@@ -52,6 +53,10 @@ export function ClauseCard({ clause, expanded, onToggle }: ClauseCardProps) {
                 <NoteIcon className="clause-entry__note-icon" size={18} />
                 <p>{clause.risk_reasoning}</p>
               </div>
+
+              {(isHighRisk || isMidRisk) && (
+                <ClauseRewrite clause={clause} />
+              )}
             </div>
           </motion.div>
         )}

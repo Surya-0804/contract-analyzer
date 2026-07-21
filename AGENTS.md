@@ -19,6 +19,8 @@ Top-level layout:
 
 - `backend/main.py`: FastAPI entrypoint, CORS setup, middleware, `/health`, and router mounting.
 - `backend/app/api/routes/analyze.py`: `POST /api/v1/analyze` endpoint.
+- `backend/app/api/routes/rewrite.py`: `POST /api/v1/rewrite` endpoint for auto-redlining.
+- `backend/app/api/routes/chat.py`: `POST /api/v1/chat` endpoint for conversational QA.
 - `backend/app/core/`: settings, logging, config, and LLM helpers.
 - `backend/app/nodes/`: pipeline nodes. `ingestion.py` extracts text from PDFs and `segment.py` turns raw text into clauses.
 - `backend/app/prompts/`: prompt message definitions used by nodes.
@@ -38,7 +40,8 @@ Current request flow:
 3. `IngestionNode.ingest_with_metadata(...)` validates bytes, opens the PDF with PyMuPDF, extracts markdown-like text with `pymupdf4llm`, and returns document metadata.
 4. The route builds a `ContractState` containing `file_bytes`, `raw_pdf_text`, `document_metadata`, `clauses`, `contradictions`, and `final_report`.
 5. `segment_node(...)` chunks long documents, calls the LLM for structured JSON, deduplicates clauses by normalized text, and stores token usage in `state["llm_metadata"]["segment"]`.
-6. The API currently returns extracted clauses and a total count.
+6. The API returns extracted clauses, a total count, and a `session_id` for chat.
+7. Future requests can hit `/rewrite` to auto-redline risky clauses, or `/chat` to query the contract text using the `session_id` (kept in memory).
 
 Important constraint: despite references in `state.py` to later stages like contradiction detection and reporting, those stages are not wired yet. Do not document or expose them as working features unless you implement them.
 

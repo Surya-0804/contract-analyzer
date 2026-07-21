@@ -105,3 +105,45 @@ The report must include these sections:
 3. Contradictions
 4. Safe clauses
 5. Disclaimer
+
+## `app/prompts/chat.py`
+
+### Purpose
+
+Defines the messages used to answer user questions about the contract text.
+
+### Inputs and outputs
+
+- Input: `contract_text` and `question`.
+- Output: prompt messages for the conversational chat endpoint.
+
+### Key logic
+
+- Instructs the model to answer based strictly on the provided contract text.
+- Prevents hallucination by requiring the model to state if the text does not contain the answer.
+- Requires the output to be JSON in the exact shape expected.
+
+### Pipeline fit
+
+Used dynamically by the `POST /api/v1/chat` endpoint, operating over the in-memory session store.
+
+## `app/prompts/rewrite.py`
+
+### Purpose
+
+Defines the messages used to auto-redline or rewrite high-risk clauses.
+
+### Inputs and outputs
+
+- Input: `clause_text` and `risk_reasoning`.
+- Output: prompt messages for the rewrite generation.
+
+### Key logic
+
+- Tells the model to act as a contract lawyer and rewrite the clause to be more neutral.
+- Preserves business intent while mitigating risk.
+- Requires the output to be JSON in the exact shape expected.
+
+### Pipeline fit
+
+Used dynamically by the `POST /api/v1/rewrite` endpoint on user request.
