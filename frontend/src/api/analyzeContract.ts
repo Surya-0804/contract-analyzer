@@ -2,10 +2,6 @@ import type { AnalysisResult, AnalysisError, RewriteResponse, ChatResponse } fro
 
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
-const MOCK_ANALYSIS_URL = new URL(
-  "../mocks/sampleAnalysis.json",
-  import.meta.url,
-);
 
 export class ApiError extends Error {
   code: AnalysisError["code"];
