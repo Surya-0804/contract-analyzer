@@ -1,4 +1,5 @@
 import { useState, type DragEvent, type ChangeEvent } from "react";
+import { UploadCloud } from "lucide-react";
 
 interface UploadDropzoneProps {
   onFileSelected: (file: File) => Promise<void>;
@@ -40,13 +41,14 @@ export function UploadDropzone({
         onDragOver={(event) => event.preventDefault()}
         onDrop={onDrop}
       >
+        <UploadCloud className="rl-upload__icon" size={48} />
         <p className="rl-upload__eyebrow">upload</p>
         <h2>drop a contract pdf here</h2>
         <p className="rl-upload__copy">
           We validate the file type and size locally, then run the analysis flow
           against the current mock response.
         </p>
-        <div className="rl-upload__actions">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", marginTop: "16px" }}>
           <span className="rl-button rl-button--primary">
             {isBusy ? "analyzing..." : "choose pdf"}
           </span>

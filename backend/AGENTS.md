@@ -29,6 +29,8 @@ Backend layout:
 
 - `main.py`: FastAPI entrypoint, CORS setup, middleware, `/health`, and router mounting
 - `app/api/routes/analyze.py`: `POST /api/v1/analyze` endpoint
+- `app/api/routes/rewrite.py`: `POST /api/v1/rewrite` endpoint
+- `app/api/routes/chat.py`: `POST /api/v1/chat` endpoint
 - `app/core/`: settings, logging, config, and LLM helpers
 - `app/nodes/`: pipeline nodes including ingestion, segmentation, evaluation, contradiction detection, and reporting
 - `app/prompts/`: prompt message definitions used by nodes
@@ -60,7 +62,9 @@ Current request flow:
    logical or numerical contradictions.
 8. `report_node(...)` synthesizes a markdown report from the evaluated clauses and
    contradictions.
-9. The API returns clauses, contradictions, the final report, and a total count.
+8. `report_node(...)` synthesizes a markdown report from the evaluated clauses and contradictions.
+9. The API returns clauses, contradictions, the final report, a total count, and a `session_id`.
+10. The frontend uses `session_id` to query `/chat`, retrieving `raw_pdf_text` from an in-memory `SESSION_STORE`.
 
 Important constraint: the knowledge base is static. The backend does not perform web
 search during clause evaluation.

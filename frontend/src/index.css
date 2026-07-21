@@ -1,18 +1,21 @@
 :root {
-  --rl-bg: #181b20;
-  --rl-surface: #1f2329;
-  --rl-rule: #2a3340;
-  --rl-border: #4a535f;
-  --rl-ink: #e4e1d6;
-  --rl-ink-muted: #8a92a0;
-  --rl-red: #e2574c;
-  --rl-amber: #d9a441;
-  --rl-green: #5fae82;
-  --font-typewriter: "Special Elite", monospace;
-  --font-serif: "Source Serif 4", serif;
-  --font-hand: "Caveat", cursive;
+  --rl-bg: #0A0A0A;
+  --rl-surface: rgba(255, 255, 255, 0.03);
+  --rl-surface-hover: rgba(255, 255, 255, 0.06);
+  --rl-border: rgba(255, 255, 255, 0.1);
+  --rl-ink: #F3F4F6;
+  --rl-ink-muted: #9CA3AF;
+  --rl-red: #ef4444;
+  --rl-amber: #f59e0b;
+  --rl-green: #10b981;
+
+  --font-body: "Inter", sans-serif;
+  --font-display: "Outfit", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
   color: var(--rl-ink);
   background: var(--rl-bg);
+  font-family: var(--font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

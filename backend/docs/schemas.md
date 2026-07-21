@@ -119,3 +119,41 @@ This is the last schema in the pipeline and feeds the API response body.
   "final_report": "# Executive summary\n..."
 }
 ```
+
+## `app/schemas/chat.py`
+
+### Purpose
+
+Defines the response format for the chat conversational endpoint.
+
+### Inputs and outputs
+
+- Input: JSON from the chat prompt.
+- Output: `ChatResponse` with a single `answer` string.
+
+### Key logic
+
+- Enforces a simple JSON wrapper around the AI's textual answer to the user's question.
+
+### Pipeline fit
+
+Returned directly to the frontend by the `POST /api/v1/chat` route.
+
+## `app/schemas/rewrite.py`
+
+### Purpose
+
+Defines the response format for the clause auto-redlining endpoint.
+
+### Inputs and outputs
+
+- Input: JSON from the rewrite prompt.
+- Output: `RewriteResponse` containing `rewritten_text` and `explanation`.
+
+### Key logic
+
+- Captures both the new, safer text and a brief explanation of the changes for user visibility.
+
+### Pipeline fit
+
+Returned directly to the frontend by the `POST /api/v1/rewrite` route.

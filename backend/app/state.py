@@ -31,3 +31,6 @@ class ContractState(TypedDict, total=False):
     contradictions: List[str]
     final_report: str
     llm_metadata: dict
+
+
+SESSION_STORE: dict[str, str] = {}

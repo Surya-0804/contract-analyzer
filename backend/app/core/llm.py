@@ -41,7 +41,7 @@ def get_llm(model: str | None = None, temperature: float = 0.0, **kwargs) -> Cha
             model_kwargs = {**default_model_kwargs, **provided_mk}
         else:
             model_kwargs = default_model_kwargs
-        reasoning = kwargs.pop("reasoning", {"effort": "none"})
+
         logger.info(
             "constructing ChatOpenAI client for model=%s base_url=%s timeout=%ss retries=%s",
             resolved_model,
@@ -56,7 +56,6 @@ def get_llm(model: str | None = None, temperature: float = 0.0, **kwargs) -> Cha
             base_url=settings.openai_api_base or None,
             timeout=settings.openai_timeout_seconds,
             max_retries=settings.openai_max_retries,
-            reasoning=reasoning,
             model_kwargs=model_kwargs,
             **kwargs,
         )

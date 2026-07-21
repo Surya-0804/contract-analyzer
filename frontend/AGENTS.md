@@ -12,6 +12,12 @@ This repository is a Vite + React + TypeScript frontend.
 - `public/` is for files served as-is by Vite.
 - `README.md` is the main place for repo-level usage notes.
 
+## Key Features
+
+- **Upload & Analyze**: Drag and drop PDF contracts for risk extraction.
+- **Auto-Redlining (Rewrite)**: Users can automatically rewrite high-risk clauses to be more neutral.
+- **Contract Chat**: Users can open the sidebar to ask questions about the analyzed contract.
+
 Keep feature code close to the UI that uses it. Prefer small, focused components over large monoliths.
 
 ## Build, Test, and Development Commands
