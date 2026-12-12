@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.core.llm import LLMProviderError, LLMResponseError, get_llm, invoke_json_llm
 from app.prompts.rewrite import REWRITE_SYSTEM_PROMPT, REWRITE_USER_PROMPT
@@ -10,8 +10,8 @@ router = APIRouter()
 
 
 class RewriteRequest(BaseModel):
-    clause_text: str
-    risk_reasoning: str
+    clause_text: str = Field(min_length=1, max_length=10_000)
+    risk_reasoning: str = Field(min_length=1, max_length=4_000)
 
 
 REWRITE_PROMPT = ChatPromptTemplate.from_messages(

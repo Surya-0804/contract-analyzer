@@ -45,8 +45,8 @@ export function UploadDropzone({
         <p className="rl-upload__eyebrow">upload</p>
         <h2>drop a contract pdf here</h2>
         <p className="rl-upload__copy">
-          We validate the file type and size locally, then run the analysis flow
-          against the current mock response.
+          We validate the file type and size locally, then extract clauses,
+          score risk, detect contradictions, and generate a summary report.
         </p>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", marginTop: "16px" }}>
           <span className="rl-button rl-button--primary">

@@ -26,7 +26,13 @@ class LLMProviderError(RuntimeError):
         self.status_code = status_code
 
 
-def get_llm(model: str | None = None, temperature: float = 0.0, **kwargs) -> ChatOpenAI:
+def get_llm(
+    model: str | None = None,
+    temperature: float = 0.0,
+    *,
+    use_json_mode: bool = True,
+    **kwargs,
+) -> ChatOpenAI:
     """Create and return a configured ChatOpenAI instance.
 
     Centralizes LLM instantiation so model/temperature defaults live in one place.
@@ -35,12 +41,27 @@ def get_llm(model: str | None = None, temperature: float = 0.0, **kwargs) -> Cha
         settings = get_settings()
         resolved_model = model or settings.openrouter_model
         # Keep structured JSON output enabled by default for extraction-style tasks.
-        default_model_kwargs = {"response_format": {"type": "json_object"}}
+        default_model_kwargs: dict[str, Any] = (
+            {"response_format": {"type": "json_object"}} if use_json_mode else {}
+        )
         provided_mk = kwargs.pop("model_kwargs", None)
         if isinstance(provided_mk, dict):
             model_kwargs = {**default_model_kwargs, **provided_mk}
         else:
             model_kwargs = default_model_kwargs
+
+        reasoning_effort = kwargs.pop(
+            "reasoning_effort",
+            getattr(settings, "llm_reasoning_effort", "").strip(),
+        )
+        if (
+            not reasoning_effort
+            and "groq.com" in (settings.openai_api_base or "").lower()
+            and "gpt-oss" in resolved_model.lower()
+        ):
+            reasoning_effort = "low"
+
+        max_tokens = kwargs.pop("max_tokens", getattr(settings, "llm_max_tokens", 8192))
 
         logger.info(
             "constructing ChatOpenAI client for model=%s base_url=%s timeout=%ss retries=%s",
@@ -49,16 +70,22 @@ def get_llm(model: str | None = None, temperature: float = 0.0, **kwargs) -> Cha
             settings.openai_timeout_seconds,
             settings.openai_max_retries,
         )
-        llm = ChatOpenAI(
-            model=resolved_model,
-            temperature=temperature,
-            api_key=settings.openai_api_key or None,
-            base_url=settings.openai_api_base or None,
-            timeout=settings.openai_timeout_seconds,
-            max_retries=settings.openai_max_retries,
-            model_kwargs=model_kwargs,
+        llm_kwargs: dict[str, Any] = {
+            "model": resolved_model,
+            "temperature": temperature,
+            "api_key": settings.openai_api_key or None,
+            "base_url": settings.openai_api_base or None,
+            "timeout": settings.openai_timeout_seconds,
+            "max_retries": settings.openai_max_retries,
+            "max_tokens": max_tokens,
             **kwargs,
-        )
+        }
+        if reasoning_effort:
+            llm_kwargs["reasoning_effort"] = reasoning_effort
+        if model_kwargs:
+            llm_kwargs["model_kwargs"] = model_kwargs
+
+        llm = ChatOpenAI(**llm_kwargs)
         return llm
     except Exception as exc:
         logger.error("failed to construct ChatOpenAI: %s", exc, exc_info=True)
@@ -86,16 +113,27 @@ def get_structured_llm(
         raise
 
 
+def get_token_encoding(model: str | None = None):
+    """Return a tiktoken encoding for ``model`` or ``cl100k_base``, or ``None`` if unavailable."""
+    if model:
+        try:
+            return tiktoken.encoding_for_model(model)
+        except Exception:
+            pass
+    try:
+        return tiktoken.get_encoding("cl100k_base")
+    except Exception as exc:
+        logger.debug("tiktoken encoding unavailable (%s); falling back to char estimate", exc)
+        return None
+
+
 def estimate_tokens(text: str, model: str | None = None) -> int:
     if not text:
         return 0
 
-    try:
-        encoding = (
-            tiktoken.encoding_for_model(model) if model else tiktoken.get_encoding("cl100k_base")
-        )
-    except Exception:
-        encoding = tiktoken.get_encoding("cl100k_base")
+    encoding = get_token_encoding(model)
+    if encoding is None:
+        return max(1, (len(text) + 3) // 4)
     return len(encoding.encode(text))
 
 
@@ -135,7 +173,7 @@ def extract_message_metadata(message: Any) -> dict[str, Any]:
 
 
 def strip_code_fences(text: str) -> str:
-    stripped = text.strip()
+    stripped = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
     if stripped.startswith("```"):
         stripped = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", stripped)
         stripped = re.sub(r"\s*```$", "", stripped)
@@ -190,7 +228,15 @@ def parse_model_json(content: str, output_model: Type[BaseModel]) -> BaseModel:
         parsed_json = json.loads(sanitized)
     except json.JSONDecodeError:
         decoder = json.JSONDecoder()
-        parsed_json, _ = decoder.raw_decode(sanitized.lstrip())
+        stripped = sanitized.lstrip()
+        try:
+            parsed_json, _ = decoder.raw_decode(stripped)
+        except json.JSONDecodeError:
+            # Handle leading prose before the first JSON object/array.
+            match = re.search(r"[\{\[]", stripped)
+            if not match:
+                raise
+            parsed_json, _ = decoder.raw_decode(stripped[match.start() :])
     return output_model.model_validate(parsed_json)
 
 
@@ -247,11 +293,44 @@ async def invoke_structured_llm(chain, payload: dict):
     return parsed, metadata
 
 
+def _is_json_validate_error(exc: APIStatusError) -> bool:
+    if exc.status_code != 400:
+        return False
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        error = body.get("error")
+        if isinstance(error, dict) and error.get("code") == "json_validate_failed":
+            return True
+    return "json_validate_failed" in str(exc)
+
+
+def _format_provider_error(exc: APIStatusError) -> str:
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        error = body.get("error")
+        if isinstance(error, dict) and isinstance(error.get("message"), str):
+            return f"Upstream model provider returned HTTP {exc.status_code}: {error['message']}"
+    return f"Upstream model provider returned HTTP {exc.status_code}."
+
+
 async def invoke_json_llm(llm, prompt, payload: dict, output_model: Type[BaseModel]):
     started = time.perf_counter()
     try:
         messages = prompt.format_messages(**payload)
-        response = await llm.ainvoke(messages)
+        try:
+            response = await llm.ainvoke(messages)
+        except APIStatusError as exc:
+            if not _is_json_validate_error(exc):
+                raise
+            logger.warning(
+                "JSON mode validation failed at provider; retrying without response_format"
+            )
+            fallback_llm = get_llm(
+                model=getattr(llm, "model_name", None),
+                temperature=getattr(llm, "temperature", 0.0),
+                use_json_mode=False,
+            )
+            response = await fallback_llm.ainvoke(messages)
         content = coerce_message_text_content(response.content)
         parsed = parse_model_json(content, output_model)
     except (json.JSONDecodeError, ValueError) as exc:
@@ -272,7 +351,7 @@ async def invoke_json_llm(llm, prompt, payload: dict, output_model: Type[BaseMod
         elapsed = time.perf_counter() - started
         logger.error("JSON LLM provider error after %.2fs: %s", elapsed, exc, exc_info=True)
         raise LLMProviderError(
-            f"Upstream model provider returned HTTP {exc.status_code}.",
+            _format_provider_error(exc),
             status_code=502,
         ) from exc
     except Exception as exc:

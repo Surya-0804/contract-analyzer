@@ -1,8 +1,11 @@
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException
 from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.core.llm import LLMProviderError, LLMResponseError, get_llm, invoke_json_llm
+from app.core.settings import get_settings
 from app.prompts.chat import CHAT_SYSTEM_PROMPT, CHAT_USER_PROMPT
 from app.schemas.chat import ChatResponse
 from app.state import SESSION_STORE
@@ -10,9 +13,15 @@ from app.state import SESSION_STORE
 router = APIRouter()
 
 
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
 class ChatRequest(BaseModel):
-    session_id: str
-    question: str
+    session_id: str = Field(min_length=1, max_length=128)
+    question: str = Field(min_length=1, max_length=2000)
+    history: list[ChatTurn] | None = None
 
 
 CHAT_PROMPT = ChatPromptTemplate.from_messages(
@@ -20,21 +29,52 @@ CHAT_PROMPT = ChatPromptTemplate.from_messages(
 )
 
 
+def _format_history(history: list[dict[str, str]], max_turns: int) -> str:
+    recent = history[-(max_turns * 2) :] if max_turns > 0 else []
+    if not recent:
+        return "None"
+    return "\n".join(f"{item['role'].capitalize()}: {item['content']}" for item in recent)
+
+
+def _bound_contract_text(text: str, max_chars: int) -> str:
+    if len(text) <= max_chars:
+        return text
+    return f"{text[:max_chars]}\n\n[Contract text truncated to fit model context]"
+
+
 @router.post("/chat")
 async def chat_with_contract(request: ChatRequest):
-    if request.session_id not in SESSION_STORE:
+    session = SESSION_STORE.get(request.session_id)
+    if session is None:
         raise HTTPException(
-            status_code=404, detail="Session not found or expired. Please re-analyze the contract."
+            status_code=404,
+            detail="Session not found or expired. Please re-analyze the contract.",
         )
 
-    contract_text = SESSION_STORE[request.session_id]
+    question = request.question.strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="Question cannot be empty.")
+
+    settings = get_settings()
+    history_items = (
+        [{"role": turn.role, "content": turn.content} for turn in request.history]
+        if request.history is not None
+        else session.history
+    )
+    contract_text = _bound_contract_text(session.raw_pdf_text, settings.chat_max_context_chars)
+    history_text = _format_history(history_items, settings.chat_max_history_turns)
+
     llm = get_llm(temperature=0)
 
     try:
-        result, llm_metadata = await invoke_json_llm(
+        result, _ = await invoke_json_llm(
             llm,
             CHAT_PROMPT,
-            {"contract_text": contract_text, "question": request.question},
+            {
+                "contract_text": contract_text,
+                "history_text": history_text,
+                "question": question,
+            },
             ChatResponse,
         )
         result = result or ChatResponse(answer="")
@@ -42,5 +82,11 @@ async def chat_with_contract(request: ChatRequest):
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except LLMProviderError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+    session.history.append({"role": "user", "content": question})
+    session.history.append({"role": "assistant", "content": result.answer})
+    max_messages = max(2, settings.chat_max_history_turns * 2)
+    if len(session.history) > max_messages:
+        session.history = session.history[-max_messages:]
 
     return {"answer": result.answer}

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from contextvars import ContextVar
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 # ─────────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ def _format_context() -> str:
 class RequestFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         record.request_id = _request_id_ctx.get() or "-"
-        record.asctime = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+        record.asctime = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
         message = super().format(record)
         if record.exc_info:
             message = f"{message}\n{self.formatException(record.exc_info)}"

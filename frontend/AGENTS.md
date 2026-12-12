@@ -43,9 +43,9 @@ Use TypeScript and React functional components. Follow the existing ESLint confi
 
 ## Testing Guidelines
 
-There is no dedicated test runner configured yet. If you add tests, place them near the code or in a future `tests/` directory and use clear names like `App.test.tsx` or `useUpload.test.ts`.
+Unit tests for API validation, error mapping, and diff utilities live under `tests/` (`tests/contractUtils.test.ts`) and run with Node's built-in test runner (`node --test tests/*.test.ts` or `pnpm test`).
 
-- At minimum, run `make build` and `make lint` before opening a PR.
+- At minimum, run `make build`, `make lint`, and `pnpm test` before opening a PR.
 - Add tests for new behavior when practical, especially for stateful UI or data handling.
 
 ## Commit & Pull Request Guidelines

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Send, MessageSquare, Loader2 } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { sendChatMessage } from "../../api/analyzeContract";
 import "./ChatSidebar.css";
 
@@ -38,8 +39,9 @@ export function ChatSidebar({ sessionId, isOpen, onClose }: ChatSidebarProps) {
     try {
       const answer = await sendChatMessage(sessionId, userMessage);
       setMessages(prev => [...prev, { role: "assistant", content: answer }]);
-    } catch (err: any) {
-      setMessages(prev => [...prev, { role: "assistant", content: "Error: " + (err.message || "Failed to get answer") }]);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to get answer";
+      setMessages(prev => [...prev, { role: "assistant", content: `Error: ${message}` }]);
     } finally {
       setIsTyping(false);
     }
@@ -77,7 +79,7 @@ export function ChatSidebar({ sessionId, isOpen, onClose }: ChatSidebarProps) {
               {messages.map((msg, i) => (
                 <div key={i} className={`chat-bubble-container ${msg.role === "user" ? "user" : "assistant"}`}>
                   <div className={`chat-bubble ${msg.role}`}>
-                    {msg.content}
+                    {msg.role === "assistant" ? <ReactMarkdown>{msg.content}</ReactMarkdown> : msg.content}
                   </div>
                 </div>
               ))}

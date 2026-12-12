@@ -3,10 +3,9 @@ from __future__ import annotations
 import asyncio
 from typing import List
 
-import tiktoken
 from langchain_core.prompts import ChatPromptTemplate
 
-from app.core.llm import estimate_tokens, get_llm, invoke_json_llm
+from app.core.llm import estimate_tokens, get_llm, get_token_encoding, invoke_json_llm
 from app.core.logging_utils import get_logger
 from app.core.settings import get_settings
 from app.prompts.segment import SEGMENT_PROMPT_MESSAGES
@@ -20,21 +19,40 @@ logger = get_logger(__name__)
 SEGMENT_PROMPT = ChatPromptTemplate.from_messages(SEGMENT_PROMPT_MESSAGES)
 
 
+def _chunk_text_by_chars(text: str, max_tokens: int, overlap: int) -> List[str]:
+    """Fallback character-window chunker used when tiktoken encodings cannot be loaded."""
+    max_chars = max(1, max_tokens * 4)
+    if len(text) <= max_chars:
+        return [text]
+
+    overlap_chars = min(max_chars - 1, max(0, overlap * 4))
+    step = max(1, max_chars - overlap_chars)
+    chunks: List[str] = []
+
+    for start in range(0, len(text), step):
+        end = min(start + max_chars, len(text))
+        chunk = text[start:end].strip()
+        if chunk:
+            chunks.append(chunk)
+        if end >= len(text):
+            break
+    return chunks
+
+
 def chunk_text(text: str, model: str, max_tokens: int = 3000, overlap: int = 200) -> List[str]:
     if not text:
         return []
 
-    try:
-        encoding = tiktoken.encoding_for_model(model)
-    except Exception:
-        encoding = tiktoken.get_encoding("cl100k_base")
+    encoding = get_token_encoding(model)
+    if encoding is None:
+        return _chunk_text_by_chars(text, max_tokens=max_tokens, overlap=overlap)
 
     tokens = encoding.encode(text)
     if len(tokens) <= max_tokens:
         return [text]
 
     chunks: List[str] = []
-    step = max_tokens - overlap
+    step = max(1, max_tokens - overlap)
     for start in range(0, len(tokens), step):
         end = min(start + max_tokens, len(tokens))
         chunk = encoding.decode(tokens[start:end]).strip()

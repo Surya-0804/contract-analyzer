@@ -25,9 +25,14 @@ export function ClauseCard({ clause, expanded, onToggle }: ClauseCardProps) {
         aria-expanded={expanded}
       >
         <div className="clause-ledger__meta">
-          <p className="clause-ledger__label">
-            clause {String(clause.clause_id).padStart(2, "0")}
-          </p>
+          <div className="clause-ledger__top">
+            <p className="clause-ledger__label">
+              clause {String(clause.clause_id).padStart(2, "0")}
+            </p>
+            <span className="clause-type-tag">
+              {clause.clause_type.replaceAll("_", " ")}
+            </span>
+          </div>
           <h3 className={expanded ? toneClass : ""} style={!expanded ? { color: "var(--rl-ink)" } : {}}>
             {clause.heading}
           </h3>
