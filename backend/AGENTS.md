@@ -103,8 +103,9 @@ uv run pre-commit install --hook-type pre-push
 
 Hook behavior:
 
-- `pre-commit` runs file hygiene checks, the docs policy check, `ruff check --fix`, and
-  `ruff format`
+- `pre-commit` runs file hygiene checks, the staged-files docs policy check
+  (`scripts/check_docs_updated.py --staged`), and `uv run --project backend ruff check --fix`
+  / `ruff format`
 - `pre-push` runs `make check`
 
 ## Coding Conventions
