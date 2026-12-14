@@ -22,7 +22,7 @@ Top-level layout:
 - `backend/app/api/routes/analyze.py`: `POST /api/v1/analyze` endpoint.
 - `backend/app/api/routes/rewrite.py`: `POST /api/v1/rewrite` endpoint for auto-redlining.
 - `backend/app/api/routes/chat.py`: `POST /api/v1/chat` endpoint for conversational QA.
-- `backend/app/core/`: settings, logging, and LLM helpers (`llm.py`, `settings.py`, `logging_utils.py`).
+- `backend/app/core/`: settings, logging, LLM helpers, and SQLite LLM cache (`llm.py`, `llm_cache.py`, `settings.py`, `logging_utils.py`).
 - `backend/app/nodes/`: pipeline nodes (`ingestion.py`, `segment.py`, `evaluate.py`, `contradict.py`, `report.py`, `agent_controller.py`).
 - `backend/app/prompts/`: prompt message definitions used by nodes and routes.
 - `backend/app/schemas/`: Pydantic output schemas for structured LLM responses.
@@ -168,6 +168,9 @@ Relevant environment variables:
 - `LLM_WARN_INPUT_TOKENS`
 - `LLM_MAX_TOKENS`
 - `LLM_REASONING_EFFORT`
+- `LLM_CACHE_ENABLED`
+- `LLM_CACHE_DB_PATH`
+- `LLM_CACHE_TTL_SECONDS`
 - `SEGMENT_CHUNK_MAX_TOKENS`
 - `SEGMENT_CHUNK_OVERLAP_TOKENS`
 - `SEGMENT_CHUNK_DELAY_SECONDS`

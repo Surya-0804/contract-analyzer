@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     llm_warn_input_tokens: int = Field(default=8000, alias="LLM_WARN_INPUT_TOKENS")
     llm_max_tokens: int = Field(default=8192, alias="LLM_MAX_TOKENS")
     llm_reasoning_effort: str = Field(default="", alias="LLM_REASONING_EFFORT")
+    llm_cache_enabled: bool = Field(default=True, alias="LLM_CACHE_ENABLED")
+    llm_cache_db_path: str = Field(
+        default=".cache/llm_cache.sqlite3",
+        alias="LLM_CACHE_DB_PATH",
+    )
+    llm_cache_ttl_seconds: int = Field(default=0, alias="LLM_CACHE_TTL_SECONDS")
     segment_chunk_max_tokens: int = Field(
         default=2500,
         alias="SEGMENT_CHUNK_MAX_TOKENS",

@@ -10,6 +10,11 @@ from langchain_openai import ChatOpenAI
 from openai import APIStatusError, RateLimitError
 from pydantic import BaseModel
 
+from app.core.llm_cache import (
+    build_cache_key,
+    extract_llm_settings_snapshot,
+    get_llm_cache,
+)
 from app.core.logging_utils import get_logger
 from app.core.settings import get_settings
 
@@ -315,8 +320,31 @@ def _format_provider_error(exc: APIStatusError) -> str:
 
 async def invoke_json_llm(llm, prompt, payload: dict, output_model: Type[BaseModel]):
     started = time.perf_counter()
+    cache = get_llm_cache()
+    cache_key: str | None = None
+    settings_snapshot: dict[str, Any] = {}
+
     try:
         messages = prompt.format_messages(**payload)
+        if cache is not None:
+            settings_snapshot = extract_llm_settings_snapshot(llm, get_settings())
+            cache_key = build_cache_key(messages, output_model, settings_snapshot)
+            cached = cache.get(cache_key)
+            if cached is not None:
+                cached_json, cached_metadata = cached
+                try:
+                    parsed = output_model.model_validate_json(cached_json)
+                    elapsed = time.perf_counter() - started
+                    logger.info(
+                        "JSON LLM cache hit in %.4fs model=%s schema=%s",
+                        elapsed,
+                        settings_snapshot.get("model"),
+                        output_model.__name__,
+                    )
+                    return parsed, {**cached_metadata, "cache_hit": True}
+                except ValueError:
+                    logger.warning("Cached LLM payload invalid for %s; recomputing", output_model)
+
         try:
             response = await llm.ainvoke(messages)
         except APIStatusError as exc:
@@ -361,6 +389,14 @@ async def invoke_json_llm(llm, prompt, payload: dict, output_model: Type[BaseMod
 
     elapsed = time.perf_counter() - started
     metadata = extract_message_metadata(response)
+    if cache is not None and cache_key is not None:
+        cache.set(
+            cache_key,
+            model=str(settings_snapshot.get("model", "")),
+            output_model=output_model.__name__,
+            parsed_json=parsed.model_dump_json(),
+            metadata=metadata,
+        )
     metadata_str = (
         " ".join(f"{key}={value}" for key, value in metadata.items()) or "no_usage_metadata"
     )

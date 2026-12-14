@@ -165,7 +165,11 @@ async def segment_node(state: ContractState) -> ContractState:
                 }
             )
 
-        if index < len(chunks) and settings.segment_chunk_delay_seconds > 0:
+        if (
+            index < len(chunks)
+            and settings.segment_chunk_delay_seconds > 0
+            and not llm_metadata.get("cache_hit")
+        ):
             logger.info(
                 "segment_node: sleeping before next chunk delay_seconds=%s next_chunk=%s/%s",
                 settings.segment_chunk_delay_seconds,
