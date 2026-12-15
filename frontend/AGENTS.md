@@ -14,7 +14,8 @@ This repository is a Vite + React + TypeScript frontend.
 
 ## Key Features
 
-- **Upload & Analyze**: Drag and drop PDF contracts for risk extraction.
+- **Landing, Pricing & Legal Pages**: `/` landing overview with 1-click sample report demo, `/app` analyzer workspace, `/pricing` tier preview, and `/privacy` + `/terms`.
+- **Upload & Analyze**: Drag and drop PDF contracts for risk extraction with live SSE stage progress.
 - **Auto-Redlining (Rewrite)**: Users can automatically rewrite high-risk clauses to be more neutral.
 - **Contract Chat**: Users can open the sidebar to ask questions about the analyzed contract.
 
