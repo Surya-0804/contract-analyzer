@@ -14,7 +14,7 @@ function App() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const isUploading = state.status === "uploading";
   const result = state.status === "success" ? state.result : null;
-  const fileName = state.sourceFileName ?? "contract review";
+  const fileName = state.sourceFileName ?? "Contract Lens";
   const highRiskCount = result
     ? result.clauses.filter((clause) => clause.risk_score >= 4).length
     : 0;
@@ -32,7 +32,7 @@ function App() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
         >
-          <p className="rl-header__eyebrow">contract review</p>
+          <p className="rl-header__eyebrow">Contract Lens</p>
           <h1>{fileName}</h1>
           <p className="rl-header__subtitle">
             {state.status === "success"

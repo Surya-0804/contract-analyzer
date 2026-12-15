@@ -68,7 +68,7 @@ export function ChatSidebar({ sessionId, isOpen, onClose }: ChatSidebarProps) {
             <div className="chat-header">
               <div className="chat-title">
                 <MessageSquare size={18} />
-                <h3>Contract Chat</h3>
+                <h3>Contract Lens Chat</h3>
               </div>
               <button onClick={onClose} className="chat-close-btn" aria-label="Close Chat">
                 <X size={20} />

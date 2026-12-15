@@ -1,6 +1,6 @@
-# Contract Analyzer
+# Contract Lens
 
-Contract Analyzer is a full-stack application that extracts, analyzes, and evaluates clauses from uploaded contract PDFs to generate structured risk reports, along with conversational AI features and auto-redlining capabilities.
+Contract Lens (`contract-analyzer`) is a full-stack application that extracts, analyzes, and evaluates clauses from uploaded contract PDFs to generate structured risk reports, along with conversational AI features and auto-redlining capabilities.
 
 ## Features
 
