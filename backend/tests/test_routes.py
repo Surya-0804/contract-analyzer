@@ -5,7 +5,6 @@ from types import SimpleNamespace
 import fitz
 import pytest
 from httpx import ASGITransport, AsyncClient
-from main import app
 
 from app.api.routes import analyze as analyze_route
 from app.api.routes import chat as chat_route
@@ -15,6 +14,7 @@ from app.core.rate_limit import RATE_LIMITER, SlidingWindowRateLimiter
 from app.schemas.chat import ChatResponse
 from app.schemas.rewrite import RewriteResponse
 from app.state import SESSION_STORE, SessionStore
+from main import app
 
 
 def _make_pdf_bytes(text: str = "Notice period shall be 30 days.") -> bytes:
