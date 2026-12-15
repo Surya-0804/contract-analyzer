@@ -3,6 +3,14 @@ from __future__ import annotations
 import pytest
 
 from app.core import llm_cache
+from app.core.rate_limit import RATE_LIMITER
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limiter():
+    RATE_LIMITER.clear()
+    yield
+    RATE_LIMITER.clear()
 
 
 @pytest.fixture(autouse=True)

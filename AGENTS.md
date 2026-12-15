@@ -18,11 +18,11 @@ The repository does not yet include persistent database storage or user accounts
 
 Top-level layout:
 
-- `backend/main.py`: FastAPI entrypoint, CORS setup, middleware, `/health`, and router mounting.
-- `backend/app/api/routes/analyze.py`: `POST /api/v1/analyze` endpoint.
+- `backend/main.py`: FastAPI entrypoint, CORS setup, middleware, `/health` + `/api/v1/health`, and router mounting.
+- `backend/app/api/routes/analyze.py`: `POST /api/v1/analyze` and SSE `POST /api/v1/analyze/stream` endpoints.
 - `backend/app/api/routes/rewrite.py`: `POST /api/v1/rewrite` endpoint for auto-redlining.
 - `backend/app/api/routes/chat.py`: `POST /api/v1/chat` endpoint for conversational QA.
-- `backend/app/core/`: settings, logging, LLM helpers, and SQLite LLM cache (`llm.py`, `llm_cache.py`, `settings.py`, `logging_utils.py`).
+- `backend/app/core/`: settings, logging, LLM helpers, SQLite LLM cache, and per-IP rate limiting (`llm.py`, `llm_cache.py`, `rate_limit.py`, `settings.py`, `logging_utils.py`).
 - `backend/app/nodes/`: pipeline nodes (`ingestion.py`, `segment.py`, `evaluate.py`, `contradict.py`, `report.py`, `agent_controller.py`).
 - `backend/app/prompts/`: prompt message definitions used by nodes and routes.
 - `backend/app/schemas/`: Pydantic output schemas for structured LLM responses.
@@ -176,6 +176,11 @@ Relevant environment variables:
 - `SEGMENT_CHUNK_OVERLAP_TOKENS`
 - `SEGMENT_CHUNK_DELAY_SECONDS`
 - `MAX_UPLOAD_BYTES`
+- `RATE_LIMIT_ENABLED`
+- `RATE_LIMIT_WINDOW_SECONDS`
+- `RATE_LIMIT_ANALYZE_REQUESTS`
+- `RATE_LIMIT_REWRITE_REQUESTS`
+- `RATE_LIMIT_CHAT_REQUESTS`
 - `SESSION_TTL_SECONDS`
 - `SESSION_MAX_ENTRIES`
 - `CHAT_MAX_CONTEXT_CHARS`

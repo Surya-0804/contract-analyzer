@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
 from app.core.llm import LLMProviderError, LLMResponseError, get_llm, invoke_json_llm
+from app.core.rate_limit import rate_limit
 from app.prompts.rewrite import REWRITE_SYSTEM_PROMPT, REWRITE_USER_PROMPT
 from app.schemas.rewrite import RewriteResponse
 
@@ -19,7 +20,10 @@ REWRITE_PROMPT = ChatPromptTemplate.from_messages(
 )
 
 
-@router.post("/rewrite")
+@router.post(
+    "/rewrite",
+    dependencies=[Depends(rate_limit("rewrite", "rate_limit_rewrite_requests"))],
+)
 async def rewrite_clause(request: RewriteRequest):
     llm = get_llm(temperature=0)
 

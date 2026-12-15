@@ -5,15 +5,16 @@ from types import SimpleNamespace
 import fitz
 import pytest
 from httpx import ASGITransport, AsyncClient
+from main import app
 
 from app.api.routes import analyze as analyze_route
 from app.api.routes import chat as chat_route
 from app.api.routes import rewrite as rewrite_route
 from app.core.llm import LLMProviderError, LLMResponseError
+from app.core.rate_limit import RATE_LIMITER, SlidingWindowRateLimiter
 from app.schemas.chat import ChatResponse
 from app.schemas.rewrite import RewriteResponse
 from app.state import SESSION_STORE, SessionStore
-from main import app
 
 
 def _make_pdf_bytes(text: str = "Notice period shall be 30 days.") -> bytes:
@@ -55,10 +56,105 @@ def test_session_store_evicts_lru_and_expired_entries(monkeypatch):
 @pytest.mark.asyncio
 async def test_health_endpoint():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-        response = await client.get("/health")
+        root_health = await client.get("/health")
+        api_health = await client.get("/api/v1/health")
+
+    assert root_health.status_code == 200
+    assert root_health.json() == {"status": "ok"}
+    assert api_health.status_code == 200
+    assert api_health.json() == {"status": "ok"}
+
+
+def test_sliding_window_rate_limiter_enforces_limit_and_window(monkeypatch):
+    clock = {"now": 100.0}
+    monkeypatch.setattr("app.core.rate_limit.time.monotonic", lambda: clock["now"])
+
+    limiter = SlidingWindowRateLimiter()
+    assert limiter.check("analyze:1.2.3.4", limit=2, window_seconds=60) == (True, 0)
+    assert limiter.check("analyze:1.2.3.4", limit=2, window_seconds=60) == (True, 0)
+    allowed, retry_after = limiter.check("analyze:1.2.3.4", limit=2, window_seconds=60)
+    assert allowed is False
+    assert retry_after == 60
+
+    clock["now"] = 161.0
+    assert limiter.check("analyze:1.2.3.4", limit=2, window_seconds=60) == (True, 0)
+
+
+@pytest.mark.asyncio
+async def test_chat_endpoint_returns_429_when_rate_limited(monkeypatch):
+    RATE_LIMITER.clear()
+    session_id = SESSION_STORE.create("Notice period is 30 days.")
+    monkeypatch.setattr(
+        "app.core.rate_limit.get_settings",
+        lambda: SimpleNamespace(
+            rate_limit_enabled=True,
+            rate_limit_window_seconds=60,
+            rate_limit_chat_requests=1,
+        ),
+    )
+    monkeypatch.setattr(chat_route, "get_llm", lambda temperature=0: object())
+
+    async def fake_invoke(llm, prompt, payload, output_model):
+        return ChatResponse(answer="30 days."), {}
+
+    monkeypatch.setattr(chat_route, "invoke_json_llm", fake_invoke)
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        first = await client.post(
+            "/api/v1/chat",
+            json={"session_id": session_id, "question": "First?"},
+        )
+        second = await client.post(
+            "/api/v1/chat",
+            json={"session_id": session_id, "question": "Second?"},
+        )
+
+    assert first.status_code == 200
+    assert second.status_code == 429
+    assert "Retry-After" in second.headers
+
+
+@pytest.mark.asyncio
+async def test_analyze_stream_emits_progress_and_final_result(monkeypatch):
+    pdf_bytes = _make_pdf_bytes()
+
+    async def fake_controller(state, *, on_event=None):
+        if on_event is not None:
+            await on_event({"event": "plan", "plan": ["segment", "report"]})
+            await on_event(
+                {"event": "step", "step": "segment", "status": "completed", "detail": "Done"}
+            )
+        return {
+            **state,
+            "clauses": [
+                {
+                    "clause_id": 1,
+                    "heading": "Notice",
+                    "raw_text": "30 days.",
+                    "clause_type": "Notice_Period",
+                    "risk_score": 2,
+                    "risk_reasoning": "Standard.",
+                }
+            ],
+            "contradictions": [],
+            "final_report": "# Executive summary",
+        }
+
+    monkeypatch.setattr(analyze_route, "run_agent_controller", fake_controller)
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post(
+            "/api/v1/analyze/stream",
+            files={"file": ("contract.pdf", pdf_bytes, "application/pdf")},
+        )
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert "text/event-stream" in response.headers["content-type"]
+    body = response.text
+    assert '"event": "step"' in body
+    assert '"step": "ingest"' in body
+    assert '"event": "result"' in body
+    assert '"total": 1' in body
 
 
 @pytest.mark.asyncio

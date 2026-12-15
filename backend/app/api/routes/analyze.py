@@ -1,6 +1,14 @@
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from __future__ import annotations
+
+import asyncio
+import json
+from typing import Any
+
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 
 from app.core.llm import LLMProviderError, LLMResponseError
+from app.core.rate_limit import rate_limit
 from app.core.settings import get_settings
 from app.nodes.agent_controller import run_agent_controller
 from app.nodes.ingestion import IngestionNode
@@ -8,6 +16,7 @@ from app.state import SESSION_STORE, ContractState
 
 router = APIRouter()
 UPLOAD_READ_CHUNK_SIZE = 1024 * 1024
+STREAM_KEEPALIVE_SECONDS = 15.0
 
 
 async def _read_bounded_upload(file: UploadFile, max_bytes: int) -> bytes:
@@ -28,8 +37,7 @@ async def _read_bounded_upload(file: UploadFile, max_bytes: int) -> bytes:
     return b"".join(chunks)
 
 
-@router.post("/analyze")
-async def analyze_contract(file: UploadFile = File(...)):
+async def _prepare_initial_state(file: UploadFile) -> tuple[ContractState, Any]:
     filename = (file.filename or "").strip()
     if not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are accepted")
@@ -57,6 +65,35 @@ async def analyze_contract(file: UploadFile = File(...)):
         "contradictions": [],
         "final_report": "",
     }
+    return state, settings
+
+
+def _finalize_analysis(state: ContractState, settings: Any) -> dict[str, Any]:
+    session_id = SESSION_STORE.create(
+        state["raw_pdf_text"],
+        clauses=state["clauses"],
+        ttl_seconds=settings.session_ttl_seconds,
+        max_entries=settings.session_max_entries,
+    )
+    return {
+        "clauses": state["clauses"],
+        "contradictions": state["contradictions"],
+        "final_report": state["final_report"],
+        "total": len(state["clauses"]),
+        "session_id": session_id,
+    }
+
+
+def _sse_frame(payload: dict[str, Any]) -> str:
+    return f"data: {json.dumps(payload, ensure_ascii=True)}\n\n"
+
+
+@router.post(
+    "/analyze",
+    dependencies=[Depends(rate_limit("analyze", "rate_limit_analyze_requests"))],
+)
+async def analyze_contract(file: UploadFile = File(...)):
+    state, settings = await _prepare_initial_state(file)
 
     try:
         state = await run_agent_controller(state)
@@ -65,17 +102,72 @@ async def analyze_contract(file: UploadFile = File(...)):
     except LLMProviderError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
-    session_id = SESSION_STORE.create(
-        state["raw_pdf_text"],
-        clauses=state["clauses"],
-        ttl_seconds=settings.session_ttl_seconds,
-        max_entries=settings.session_max_entries,
-    )
+    return _finalize_analysis(state, settings)
 
-    return {
-        "clauses": state["clauses"],
-        "contradictions": state["contradictions"],
-        "final_report": state["final_report"],
-        "total": len(state["clauses"]),
-        "session_id": session_id,
-    }
+
+@router.post(
+    "/analyze/stream",
+    dependencies=[Depends(rate_limit("analyze", "rate_limit_analyze_requests"))],
+)
+async def analyze_contract_stream(file: UploadFile = File(...)):
+    state, settings = await _prepare_initial_state(file)
+
+    async def event_stream():
+        queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
+
+        async def on_event(event: dict[str, Any]) -> None:
+            await queue.put(event)
+
+        async def worker() -> None:
+            try:
+                final_state = await run_agent_controller(state, on_event=on_event)
+                await queue.put(
+                    {"event": "result", "data": _finalize_analysis(final_state, settings)}
+                )
+            except LLMResponseError as exc:
+                await queue.put({"event": "error", "status_code": 502, "detail": str(exc)})
+            except LLMProviderError as exc:
+                await queue.put(
+                    {"event": "error", "status_code": exc.status_code, "detail": str(exc)}
+                )
+            except Exception:
+                await queue.put(
+                    {
+                        "event": "error",
+                        "status_code": 500,
+                        "detail": "Unexpected analysis failure.",
+                    }
+                )
+            finally:
+                await queue.put(None)
+
+        task = asyncio.create_task(worker())
+        yield _sse_frame(
+            {
+                "event": "step",
+                "step": "ingest",
+                "status": "completed",
+                "detail": (
+                    f"Extracted {state.get('document_metadata', {}).get('page_count', 0)} pages."
+                ),
+            }
+        )
+        try:
+            while True:
+                try:
+                    item = await asyncio.wait_for(queue.get(), timeout=STREAM_KEEPALIVE_SECONDS)
+                except asyncio.TimeoutError:
+                    yield ": keepalive\n\n"
+                    continue
+                if item is None:
+                    break
+                yield _sse_frame(item)
+        finally:
+            if not task.done():
+                task.cancel()
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

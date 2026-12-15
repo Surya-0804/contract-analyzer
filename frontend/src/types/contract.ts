@@ -33,11 +33,17 @@ export interface RewriteResponse {
   explanation: string;
 }
 
-export type AnalysisErrorCode = 400 | 502 | 503 | "network";
+export type AnalysisErrorCode = 400 | 429 | 502 | 503 | "network";
 
 export interface AnalysisError {
   code: AnalysisErrorCode;
   message: string;
+}
+
+export interface AnalysisProgressStep {
+  step: string;
+  status: "started" | "completed" | "retry" | "skipped";
+  detail: string;
 }
 
 export interface AnalysisState {
@@ -45,4 +51,5 @@ export interface AnalysisState {
   result: AnalysisResult | null;
   error: AnalysisError | null;
   sourceFileName: string | null;
+  progress: AnalysisProgressStep[];
 }

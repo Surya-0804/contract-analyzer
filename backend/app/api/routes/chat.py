@@ -1,10 +1,11 @@
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
 from app.core.llm import LLMProviderError, LLMResponseError, get_llm, invoke_json_llm
+from app.core.rate_limit import rate_limit
 from app.core.settings import get_settings
 from app.prompts.chat import CHAT_SYSTEM_PROMPT, CHAT_USER_PROMPT
 from app.schemas.chat import ChatResponse
@@ -42,7 +43,7 @@ def _bound_contract_text(text: str, max_chars: int) -> str:
     return f"{text[:max_chars]}\n\n[Contract text truncated to fit model context]"
 
 
-@router.post("/chat")
+@router.post("/chat", dependencies=[Depends(rate_limit("chat", "rate_limit_chat_requests"))])
 async def chat_with_contract(request: ChatRequest):
     session = SESSION_STORE.get(request.session_id)
     if session is None:
