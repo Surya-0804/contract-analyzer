@@ -32,6 +32,15 @@ export function validatePdfFile(file: File): void {
   }
 }
 
+async function readErrorDetail(response: Response): Promise<string | null> {
+  try {
+    const data = (await response.json()) as { detail?: unknown };
+    return typeof data.detail === "string" && data.detail.trim() ? data.detail : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function analyzeContract(file: File): Promise<AnalysisResult> {
   validatePdfFile(file);
 
@@ -45,13 +54,23 @@ export async function analyzeContract(file: File): Promise<AnalysisResult> {
     });
 
     if (!response.ok) {
-      if (response.status === 400) {
-        throw new ApiError(400, "This PDF couldn't be read. Make sure it's a text-based PDF, under 10MB, with selectable text.");
+      const detail = await readErrorDetail(response);
+      if (response.status === 400 || response.status === 413 || response.status === 422) {
+        throw new ApiError(
+          400,
+          detail ?? "This PDF couldn't be read. Make sure it's a text-based PDF, under 10MB, with selectable text.",
+        );
       }
       if (response.status === 503 || response.status === 429) {
-        throw new ApiError(503, "The analysis service is busy right now. Please retry shortly.");
+        throw new ApiError(
+          503,
+          detail ?? "The analysis service is busy right now. Please retry shortly.",
+        );
       }
-      throw new ApiError(502, "The analysis service returned an unexpected response. Try again in a moment.");
+      throw new ApiError(
+        502,
+        detail ?? "The analysis service returned an unexpected response. Try again in a moment.",
+      );
     }
 
     return (await response.json()) as AnalysisResult;

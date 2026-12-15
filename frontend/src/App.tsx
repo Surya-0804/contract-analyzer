@@ -73,7 +73,10 @@ function App() {
               className="rl-button rl-button--primary"
               style={{ marginLeft: "auto", alignSelf: "flex-start", marginTop: "8px" }}
               type="button"
-              onClick={reset}
+              onClick={() => {
+                setIsChatOpen(false);
+                reset();
+              }}
             >
               <RefreshCw size={14} />
               analyze another pdf
@@ -117,6 +120,7 @@ function App() {
 
       {result && result.session_id && (
         <ChatSidebar
+          key={result.session_id}
           sessionId={result.session_id}
           isOpen={isChatOpen}
           onClose={() => setIsChatOpen(false)}

@@ -25,8 +25,16 @@ class Settings(BaseSettings):
     openai_timeout_seconds: float = Field(default=90.0, alias="OPENAI_TIMEOUT_SECONDS")
     openai_max_retries: int = Field(default=0, alias="OPENAI_MAX_RETRIES")
     llm_warn_input_tokens: int = Field(default=8000, alias="LLM_WARN_INPUT_TOKENS")
+    llm_max_tokens: int = Field(default=8192, alias="LLM_MAX_TOKENS")
+    llm_reasoning_effort: str = Field(default="", alias="LLM_REASONING_EFFORT")
+    llm_cache_enabled: bool = Field(default=True, alias="LLM_CACHE_ENABLED")
+    llm_cache_db_path: str = Field(
+        default=".cache/llm_cache.sqlite3",
+        alias="LLM_CACHE_DB_PATH",
+    )
+    llm_cache_ttl_seconds: int = Field(default=0, alias="LLM_CACHE_TTL_SECONDS")
     segment_chunk_max_tokens: int = Field(
-        default=5000,
+        default=2500,
         alias="SEGMENT_CHUNK_MAX_TOKENS",
     )
     segment_chunk_overlap_tokens: int = Field(
@@ -37,6 +45,20 @@ class Settings(BaseSettings):
         default=1.0,
         alias="SEGMENT_CHUNK_DELAY_SECONDS",
     )
+    max_upload_bytes: int = Field(default=10 * 1024 * 1024, alias="MAX_UPLOAD_BYTES")
+    session_ttl_seconds: int = Field(default=3600, alias="SESSION_TTL_SECONDS")
+    session_max_entries: int = Field(default=100, alias="SESSION_MAX_ENTRIES")
+    chat_max_context_chars: int = Field(default=60_000, alias="CHAT_MAX_CONTEXT_CHARS")
+    chat_max_history_turns: int = Field(default=8, alias="CHAT_MAX_HISTORY_TURNS")
+    evaluate_batch_size: int = Field(default=12, alias="EVALUATE_BATCH_SIZE")
+    cors_origins: str = Field(
+        default="http://localhost:5173,http://localhost:3000",
+        alias="CORS_ORIGINS",
+    )
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache(maxsize=1)

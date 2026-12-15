@@ -54,9 +54,65 @@
 
 .rewrite-header {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.rewrite-header__title {
+  display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+}
+
+.rewrite-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.rewrite-tab,
+.rewrite-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--rl-border);
+  background: transparent;
+  color: var(--rl-ink-muted);
+  transition: all 0.15s ease;
+}
+
+.rewrite-tab.is-active {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--rl-green);
+}
+
+.rewrite-copy-btn:hover,
+.rewrite-tab:hover:not(.is-active) {
+  color: var(--rl-ink);
+  background: var(--rl-surface-hover);
+}
+
+.diff-add {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  text-decoration: none;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+.diff-remove {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  text-decoration: line-through;
+  padding: 0 2px;
+  border-radius: 3px;
 }
 
 .rewrite-header h4 {

@@ -32,31 +32,28 @@ settings = get_settings()
 model_name = settings.openrouter_model
 ```
 
-## `app/core/config.py`
+## `app/core/llm_cache.py`
 
 ### Purpose
 
-Provides a minimal `Settings` object and exports `settings`.
+Provides a persistent, thread-safe SQLite response cache for LLM calls keyed by formatted prompt messages, output schema, and model generation settings.
 
 ### Inputs and outputs
 
-- Input: values from `backend/.env`.
-- Output: `settings`, an instance of the local `Settings` class.
+- Input: formatted LangChain messages, target Pydantic schema, and model/settings snapshot.
+- Output: cached validated JSON string and metadata on hits, or `None` on misses/expirations.
 
 ### Key logic
 
-- Resolves the backend root.
-- Configures `pydantic-settings` to load `.env`.
-
-### Pipeline fit
-
-This module is currently a lightweight config holder. The active pipeline mainly uses `app/core/settings.py`.
+- `build_cache_key(...)` computes a deterministic SHA-256 hash of messages, schema, and settings (`model`, `base_url`, `temperature`, `max_tokens`, `reasoning_effort`, `model_kwargs`).
+- `SQLiteLLMCache` stores entries in `.cache/llm_cache.sqlite3` (WAL mode) with optional TTL eviction (`LLM_CACHE_TTL_SECONDS`).
+- `get_llm_cache()` returns the configured cache instance or `None` when `LLM_CACHE_ENABLED=false`.
 
 ## `app/core/llm.py`
 
 ### Purpose
 
-Centralizes model creation, JSON parsing, token estimation, and LLM error handling.
+Centralizes model creation, JSON parsing, token estimation, response caching, and LLM error handling.
 
 ### Inputs and outputs
 
@@ -65,11 +62,10 @@ Centralizes model creation, JSON parsing, token estimation, and LLM error handli
 
 ### Key logic
 
-- `get_llm(...)` creates `ChatOpenAI` with JSON output enabled by default.
-- `estimate_tokens(...)` uses `tiktoken` to approximate prompt and document size.
-- `parse_model_json(...)` sanitizes model text, accepts the first valid JSON value in the
-  response, and then validates it with a Pydantic schema.
-- `invoke_json_llm(...)` runs a prompt, parses JSON, and converts provider failures into backend-friendly exceptions.
+- `get_llm(...)` creates `ChatOpenAI` with JSON output enabled by default, explicit `max_tokens` (`LLM_MAX_TOKENS`), and automatic `"low"` `reasoning_effort` for Groq `gpt-oss` models unless overridden.
+- `estimate_tokens(...)` uses `tiktoken` with a character-based fallback when encodings are unavailable offline.
+- `parse_model_json(...)` strips `<think>` blocks and code fences, extracts the first valid JSON value, and validates it with a Pydantic schema.
+- `invoke_json_llm(...)` checks `SQLiteLLMCache` before calling the provider, falls back to non-JSON mode if the provider returns `json_validate_failed`, caches successful outputs, and converts provider failures into backend-friendly exceptions.
 - `invoke_structured_llm(...)` supports LangChain structured output flows, though the current nodes use `invoke_json_llm(...)`.
 
 ### Pipeline fit

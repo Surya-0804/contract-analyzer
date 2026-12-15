@@ -312,3 +312,49 @@ async def test_raises_before_llm_call_when_clause_input_is_missing_required_fiel
                 {"usage_total_tokens": 0},
             ),
         )
+
+
+@pytest.mark.asyncio
+async def test_batches_clauses_when_count_exceeds_batch_size(
+    base_state: ContractState,
+    monkeypatch,
+):
+    clauses = [
+        {"clause_id": idx, "heading": f"Clause {idx}", "raw_text": f"Text {idx}"}
+        for idx in range(1, 4)
+    ]
+    state = {**base_state, "clauses": clauses}
+    payloads: list[list[dict]] = []
+
+    monkeypatch.setattr(evaluate, "get_llm", lambda temperature=0: object())
+    monkeypatch.setattr(
+        evaluate,
+        "get_settings",
+        lambda: type("SettingsStub", (), {"evaluate_batch_size": 2})(),
+    )
+
+    async def fake_invoke_json_llm(current_llm, prompt, payload, output_model):
+        batch = json.loads(payload["clauses_json"])
+        payloads.append(batch)
+        return (
+            EvaluateOutput(
+                clauses=[
+                    _evaluated_clause(
+                        item["clause_id"],
+                        "Liability",
+                        4,
+                        f"Reason {item['clause_id']}",
+                    )
+                    for item in batch
+                ]
+            ),
+            {"usage_input_tokens": 5, "usage_output_tokens": 2, "usage_total_tokens": 7},
+        )
+
+    monkeypatch.setattr(evaluate, "invoke_json_llm", fake_invoke_json_llm)
+
+    result = await evaluate.evaluate_node(state)
+
+    assert [len(batch) for batch in payloads] == [2, 1]
+    assert [c["clause_id"] for c in result["clauses"]] == [1, 2, 3]
+    assert result["llm_metadata"]["evaluate"]["usage_total_tokens"] == 14

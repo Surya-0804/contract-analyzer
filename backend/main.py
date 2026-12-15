@@ -14,6 +14,7 @@ from app.api.routes.analyze import router as analyze_router
 from app.api.routes.chat import router as chat_router
 from app.api.routes.rewrite import router as rewrite_router
 from app.core.logging_utils import configure_logging, get_logger
+from app.core.settings import get_settings
 from app.middleware.request_logging import RequestLoggingMiddleware
 
 
@@ -47,7 +48,7 @@ app = FastAPI(
 # CORS (keep explicit origins for local development)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=get_settings().cors_origin_list,
     allow_methods=["*"],
     allow_headers=["*"],
 )

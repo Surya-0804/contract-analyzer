@@ -4,14 +4,15 @@ Read this file before changing code. It is the working guide for contributors an
 
 ## Repo Purpose
 
-`contract-analyzer` is a Python backend for extracting structured clauses from uploaded contract PDFs. The current implementation is intentionally narrow:
+`contract-analyzer` is a full-stack contract review application (FastAPI backend + React/TypeScript frontend) for extracting, evaluating, and querying clauses from uploaded contract PDFs:
 
-- FastAPI API for file upload and analysis
-- PDF ingestion and validation
-- LLM-driven clause segmentation
-- Shared pipeline state for future evaluation, contradiction detection, and reporting
+- FastAPI API for PDF analysis (`/api/v1/analyze`), clause rewriting (`/api/v1/rewrite`), and contract chat (`/api/v1/chat`)
+- PDF ingestion and validation (`IngestionNode`)
+- Lightweight controller (`agent_controller.py`) orchestrating `segment -> evaluate -> contradict -> report`
+- Bounded TTL in-memory session storage (`SESSION_STORE`) for multi-turn contract Q&A
+- React + Vite frontend with clause search/filtering, word-level redline diffs, markdown report export, and chat sidebar
 
-The repository does not yet include a frontend, persistent storage, or a full multi-node LangGraph runtime. Keep changes aligned with the current scope unless the task explicitly expands it.
+The repository does not yet include persistent database storage or user accounts. Keep changes aligned with the current architecture unless the task explicitly expands it.
 
 ## Project Structure
 
@@ -21,29 +22,28 @@ Top-level layout:
 - `backend/app/api/routes/analyze.py`: `POST /api/v1/analyze` endpoint.
 - `backend/app/api/routes/rewrite.py`: `POST /api/v1/rewrite` endpoint for auto-redlining.
 - `backend/app/api/routes/chat.py`: `POST /api/v1/chat` endpoint for conversational QA.
-- `backend/app/core/`: settings, logging, config, and LLM helpers.
-- `backend/app/nodes/`: pipeline nodes. `ingestion.py` extracts text from PDFs and `segment.py` turns raw text into clauses.
-- `backend/app/prompts/`: prompt message definitions used by nodes.
+- `backend/app/core/`: settings, logging, LLM helpers, and SQLite LLM cache (`llm.py`, `llm_cache.py`, `settings.py`, `logging_utils.py`).
+- `backend/app/nodes/`: pipeline nodes (`ingestion.py`, `segment.py`, `evaluate.py`, `contradict.py`, `report.py`, `agent_controller.py`).
+- `backend/app/prompts/`: prompt message definitions used by nodes and routes.
 - `backend/app/schemas/`: Pydantic output schemas for structured LLM responses.
-- `backend/app/state.py`: shared `ContractState` and `Clause` typed dictionaries.
+- `backend/app/state.py`: shared `ContractState`, `Clause`, and `SessionStore` (`SESSION_STORE`).
+- `backend/app/utils/knowledge_base.py`: static legal policy baselines for `evaluate_node`.
+- `backend/tests/`: pytest unit and FastAPI route tests.
 - `backend/scripts/check_docs_updated.py`: docs policy helper.
-- `backend/Makefile`, `backend/pyproject.toml`, `backend/uv.lock`: toolchain and dependency definitions.
-
-If you add tests, place them under `backend/tests/`. The Makefile already assumes that path.
+- `frontend/`: React + TypeScript + Vite UI and `frontend/tests/` Node unit tests.
 
 ## Runtime Flow
 
 Current request flow:
 
 1. Client uploads a PDF to `POST /api/v1/analyze`.
-2. The route rejects non-PDF filenames.
+2. The route rejects non-PDF filenames, empty files, and uploads exceeding `MAX_UPLOAD_BYTES`.
 3. `IngestionNode.ingest_with_metadata(...)` validates bytes, opens the PDF with PyMuPDF, extracts markdown-like text with `pymupdf4llm`, and returns document metadata.
-4. The route builds a `ContractState` containing `file_bytes`, `raw_pdf_text`, `document_metadata`, `clauses`, `contradictions`, and `final_report`.
-5. `segment_node(...)` chunks long documents, calls the LLM for structured JSON, deduplicates clauses by normalized text, and stores token usage in `state["llm_metadata"]["segment"]`.
-6. The API returns extracted clauses, a total count, and a `session_id` for chat.
-7. Future requests can hit `/rewrite` to auto-redline risky clauses, or `/chat` to query the contract text using the `session_id` (kept in memory).
-
-Important constraint: despite references in `state.py` to later stages like contradiction detection and reporting, those stages are not wired yet. Do not document or expose them as working features unless you implement them.
+4. The route builds a `ContractState` and invokes `run_agent_controller(state)`.
+5. `segment_node(...)` chunks long documents (with offline fallback if `tiktoken` encodings are unavailable), calls the LLM for structured JSON, deduplicates clauses by normalized text, and stores token usage in `state["llm_metadata"]["segment"]`.
+6. `evaluate_node(...)` evaluates clauses in batches against static `BASELINES`, `contradict_node(...)` checks cross-clause contradictions, and `report_node(...)` generates the Markdown summary report.
+7. The API stores a TTL-bounded session in `SESSION_STORE` and returns clauses, contradictions, `final_report`, `total`, and `session_id`.
+8. Follow-up requests can hit `/rewrite` to auto-redline risky clauses, or `/chat` to ask multi-turn questions using `session_id`.
 
 ## Development Commands
 
@@ -111,7 +111,7 @@ When adding a new LLM-backed node, follow the same pattern:
 
 ## Testing Guidelines
 
-The declared test stack is `pytest`, `pytest-asyncio`, and `httpx`. There are currently no committed tests under `backend/tests/`, but new work should add them.
+The backend test stack is `pytest`, `pytest-asyncio`, and `httpx` under `backend/tests/` (covering controller, pipeline nodes, ingestion, JSON parsing, and FastAPI routes). Frontend unit tests live in `frontend/tests/` and run with `node --test tests/*.test.ts`.
 
 Expected test coverage for new code:
 
@@ -166,6 +166,21 @@ Relevant environment variables:
 - `OPENAI_TIMEOUT_SECONDS`
 - `OPENAI_MAX_RETRIES`
 - `LLM_WARN_INPUT_TOKENS`
+- `LLM_MAX_TOKENS`
+- `LLM_REASONING_EFFORT`
+- `LLM_CACHE_ENABLED`
+- `LLM_CACHE_DB_PATH`
+- `LLM_CACHE_TTL_SECONDS`
+- `SEGMENT_CHUNK_MAX_TOKENS`
+- `SEGMENT_CHUNK_OVERLAP_TOKENS`
+- `SEGMENT_CHUNK_DELAY_SECONDS`
+- `MAX_UPLOAD_BYTES`
+- `SESSION_TTL_SECONDS`
+- `SESSION_MAX_ENTRIES`
+- `CHAT_MAX_CONTEXT_CHARS`
+- `CHAT_MAX_HISTORY_TURNS`
+- `EVALUATE_BATCH_SIZE`
+- `CORS_ORIGINS`
 
 Rules:
 

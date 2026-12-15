@@ -14,7 +14,15 @@ IGNORED_PREFIXES = {".git/", ".venv/", ".pytest_cache/", ".ruff_cache/"}
 
 def main(argv: list[str]) -> int:
     """Validate that changed implementation/config files include a Markdown update."""
-    changed_files = _changed_files(argv)
+    staged_only = False
+    file_args: list[str] = []
+    for arg in argv:
+        if arg == "--staged":
+            staged_only = True
+        else:
+            file_args.append(arg)
+
+    changed_files = _changed_files(file_args, staged_only=staged_only)
     if not changed_files:
         return 0
 
@@ -35,8 +43,8 @@ def main(argv: list[str]) -> int:
     return 1
 
 
-def _changed_files(argv: list[str]) -> list[Path]:
-    raw_paths = argv or _git_changed_files()
+def _changed_files(argv: list[str], *, staged_only: bool = False) -> list[Path]:
+    raw_paths = argv or _git_changed_files(staged_only=staged_only)
     paths = []
     for raw_path in raw_paths:
         path = Path(raw_path)
@@ -48,9 +56,14 @@ def _changed_files(argv: list[str]) -> list[Path]:
     return paths
 
 
-def _git_changed_files() -> list[str]:
+def _git_changed_files(*, staged_only: bool = False) -> list[str]:
+    cmd = (
+        ["git", "diff", "--cached", "--name-only", "--relative"]
+        if staged_only
+        else ["git", "diff", "--name-only", "--relative", "HEAD"]
+    )
     result = subprocess.run(
-        ["git", "diff", "--name-only", "HEAD"],
+        cmd,
         check=False,
         capture_output=True,
         text=True,
@@ -69,7 +82,8 @@ def _is_watched(path: Path) -> bool:
         return True
     if path.suffix.lower() in WATCHED_EXTENSIONS:
         return True
-    return path.parts[:1] in {("app",), ("tests",), ("examples",), ("scripts",), (".github",)}
+    parts = path.parts[1:] if path.parts[:1] == ("backend",) else path.parts
+    return parts[:1] in {("app",), ("tests",), ("examples",), ("scripts",), (".github",)}
 
 
 if __name__ == "__main__":

@@ -31,11 +31,11 @@ Backend layout:
 - `app/api/routes/analyze.py`: `POST /api/v1/analyze` endpoint
 - `app/api/routes/rewrite.py`: `POST /api/v1/rewrite` endpoint
 - `app/api/routes/chat.py`: `POST /api/v1/chat` endpoint
-- `app/core/`: settings, logging, config, and LLM helpers
-- `app/nodes/`: pipeline nodes including ingestion, segmentation, evaluation, contradiction detection, and reporting
-- `app/prompts/`: prompt message definitions used by nodes
+- `app/core/`: settings, logging, and LLM helpers
+- `app/nodes/`: pipeline nodes including ingestion, segmentation, evaluation, contradiction detection, reporting, and controller
+- `app/prompts/`: prompt message definitions used by nodes and routes
 - `app/schemas/`: Pydantic output schemas for structured LLM responses
-- `app/state.py`: shared `ContractState` and `Clause` typed dictionaries
+- `app/state.py`: shared `ContractState`, `Clause`, and `SessionStore` (`SESSION_STORE`)
 - `app/utils/knowledge_base.py`: static evaluation baselines used by the evaluate node
 - `scripts/check_docs_updated.py`: docs policy helper
 - `Makefile`, `pyproject.toml`, `uv.lock`: toolchain and dependency definitions
@@ -60,11 +60,9 @@ Current request flow:
    reasoning using the static knowledge base baselines.
 7. `contradict_node(...)` reviews all clauses together and returns only confirmed
    logical or numerical contradictions.
-8. `report_node(...)` synthesizes a markdown report from the evaluated clauses and
-   contradictions.
 8. `report_node(...)` synthesizes a markdown report from the evaluated clauses and contradictions.
 9. The API returns clauses, contradictions, the final report, a total count, and a `session_id`.
-10. The frontend uses `session_id` to query `/chat`, retrieving `raw_pdf_text` from an in-memory `SESSION_STORE`.
+10. The frontend uses `session_id` to query `/chat`, retrieving session state and history from the TTL-bounded `SESSION_STORE`.
 
 Important constraint: the knowledge base is static. The backend does not perform web
 search during clause evaluation.
@@ -105,8 +103,9 @@ uv run pre-commit install --hook-type pre-push
 
 Hook behavior:
 
-- `pre-commit` runs file hygiene checks, the docs policy check, `ruff check --fix`, and
-  `ruff format`
+- `pre-commit` runs file hygiene checks, the staged-files docs policy check
+  (`scripts/check_docs_updated.py --staged`), and `uv run --project backend ruff check --fix`
+  / `ruff format`
 - `pre-push` runs `make check`
 
 ## Coding Conventions
@@ -210,6 +209,21 @@ Relevant environment variables:
 - `OPENAI_TIMEOUT_SECONDS`
 - `OPENAI_MAX_RETRIES`
 - `LLM_WARN_INPUT_TOKENS`
+- `LLM_MAX_TOKENS`
+- `LLM_REASONING_EFFORT`
+- `LLM_CACHE_ENABLED`
+- `LLM_CACHE_DB_PATH`
+- `LLM_CACHE_TTL_SECONDS`
+- `SEGMENT_CHUNK_MAX_TOKENS`
+- `SEGMENT_CHUNK_OVERLAP_TOKENS`
+- `SEGMENT_CHUNK_DELAY_SECONDS`
+- `MAX_UPLOAD_BYTES`
+- `SESSION_TTL_SECONDS`
+- `SESSION_MAX_ENTRIES`
+- `CHAT_MAX_CONTEXT_CHARS`
+- `CHAT_MAX_HISTORY_TURNS`
+- `EVALUATE_BATCH_SIZE`
+- `CORS_ORIGINS`
 
 Rules:
 
