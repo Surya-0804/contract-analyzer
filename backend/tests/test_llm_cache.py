@@ -5,13 +5,14 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from langchain_core.prompts import ChatPromptTemplate
+
 from app.core import llm as llm_module
 from app.core import llm_cache
 from app.core.llm import invoke_json_llm
 from app.core.llm_cache import SQLiteLLMCache, build_cache_key
 from app.schemas.chat import ChatResponse
 from app.schemas.rewrite import RewriteResponse
-from langchain_core.prompts import ChatPromptTemplate
 
 
 class CountingLLM:

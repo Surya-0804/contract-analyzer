@@ -125,7 +125,8 @@ Style expectations:
 
 Tooling:
 
-- Ruff manages linting, import ordering, and formatting
+- Ruff manages linting, import ordering (`known-first-party = ["app", "scripts"]` in
+  `pyproject.toml`), and formatting
 - Do not add Black, isort, or autoflake workflows unless the toolchain changes
 
 Normalize formatting only in files or sections touched by your change unless the task is
