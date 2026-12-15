@@ -46,7 +46,7 @@ Provides a persistent, thread-safe SQLite response cache for LLM calls keyed by 
 ### Key logic
 
 - `build_cache_key(...)` computes a deterministic SHA-256 hash of messages, schema, and settings (`model`, `base_url`, `temperature`, `max_tokens`, `reasoning_effort`, `model_kwargs`).
-- `SQLiteLLMCache` stores entries in `.cache/llm_cache.sqlite3` (WAL mode) with optional TTL eviction (`LLM_CACHE_TTL_SECONDS`).
+- `SQLiteLLMCache` stores entries in `.cache/llm_cache.sqlite3` (WAL mode, or the system temp directory on Vercel) with optional TTL eviction (`LLM_CACHE_TTL_SECONDS`).
 - `get_llm_cache()` returns the configured cache instance or `None` when `LLM_CACHE_ENABLED=false`.
 
 ## `app/core/llm.py`

@@ -1,16 +1,17 @@
 from __future__ import annotations
 
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from langchain_core.prompts import ChatPromptTemplate
-
 from app.core import llm as llm_module
 from app.core import llm_cache
 from app.core.llm import invoke_json_llm
 from app.core.llm_cache import SQLiteLLMCache, build_cache_key
 from app.schemas.chat import ChatResponse
 from app.schemas.rewrite import RewriteResponse
+from langchain_core.prompts import ChatPromptTemplate
 
 
 class CountingLLM:
@@ -126,6 +127,12 @@ def test_sqlite_cache_ttl_expiration_and_clear(tmp_path, monkeypatch):
     )
     assert cache.clear() == 1
     assert cache.stats()["entries"] == 0
+
+
+def test_resolve_db_path_uses_temp_dir_on_vercel(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    resolved = llm_cache._resolve_db_path(".cache/llm_cache.sqlite3")
+    assert resolved == (Path(tempfile.gettempdir()) / "llm_cache.sqlite3").resolve()
 
 
 @pytest.mark.asyncio

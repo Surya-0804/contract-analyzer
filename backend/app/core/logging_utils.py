@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from contextvars import ContextVar
 from datetime import datetime, timezone
 from typing import Optional
@@ -56,13 +57,20 @@ def configure_logging(
         fmt="%(asctime)s - %(levelname)s - %(message)s - File:%(filename)s - Line:%(lineno)d"
     )
 
-    file_handler = logging.FileHandler(log_file, encoding="utf-8")
-    file_handler.setFormatter(formatter)
-
     stream_handler = logging.StreamHandler()
     stream_handler.setFormatter(formatter)
 
-    logger.handlers = [file_handler, stream_handler]
+    handlers: list[logging.Handler] = [stream_handler]
+    # Serverless platforms such as Vercel mount the app directory read-only.
+    if not os.environ.get("VERCEL"):
+        try:
+            file_handler = logging.FileHandler(log_file, encoding="utf-8")
+            file_handler.setFormatter(formatter)
+            handlers.insert(0, file_handler)
+        except OSError:
+            pass
+
+    logger.handlers = handlers
 
     # Optional: reduce noisy libs
     noisy = ["httpx", "urllib3", "asyncio"]

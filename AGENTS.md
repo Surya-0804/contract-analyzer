@@ -31,6 +31,7 @@ Top-level layout:
 - `backend/tests/`: pytest unit and FastAPI route tests.
 - `backend/scripts/check_docs_updated.py`: docs policy helper.
 - `frontend/`: React + TypeScript + Vite UI and `frontend/tests/` Node unit tests.
+- `vercel.json`: multi-service Vercel configuration (`backend` FastAPI + `frontend` Vite).
 
 ## Runtime Flow
 

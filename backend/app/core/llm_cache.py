@@ -2,17 +2,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
+import tempfile
 import threading
 import time
 from pathlib import Path
 from typing import Any, Sequence, Type
 
-from langchain_core.messages import BaseMessage
-from pydantic import BaseModel
-
 from app.core.logging_utils import get_logger
 from app.core.settings import BACKEND_ROOT, get_settings
+from langchain_core.messages import BaseMessage
+from pydantic import BaseModel
 
 logger = get_logger(__name__)
 
@@ -23,7 +24,10 @@ _CACHE_INSTANCES_LOCK = threading.Lock()
 def _resolve_db_path(raw_path: str | Path) -> Path:
     path = Path(raw_path)
     if not path.is_absolute():
-        path = BACKEND_ROOT / path
+        if os.environ.get("VERCEL"):
+            path = Path(tempfile.gettempdir()) / path.name
+        else:
+            path = BACKEND_ROOT / path
     return path.resolve()
 
 
