@@ -125,7 +125,7 @@ Style expectations:
 
 Tooling:
 
-- Ruff manages linting, import ordering (`known-first-party = ["app", "scripts"]` in
+- Ruff manages linting, import ordering (`known-first-party = ["app", "main", "scripts"]` in
   `pyproject.toml`), and formatting
 - Do not add Black, isort, or autoflake workflows unless the toolchain changes
 
@@ -219,6 +219,11 @@ Relevant environment variables:
 - `SEGMENT_CHUNK_OVERLAP_TOKENS`
 - `SEGMENT_CHUNK_DELAY_SECONDS`
 - `MAX_UPLOAD_BYTES`
+- `RATE_LIMIT_ENABLED`
+- `RATE_LIMIT_WINDOW_SECONDS`
+- `RATE_LIMIT_ANALYZE_REQUESTS`
+- `RATE_LIMIT_REWRITE_REQUESTS`
+- `RATE_LIMIT_CHAT_REQUESTS`
 - `SESSION_TTL_SECONDS`
 - `SESSION_MAX_ENTRIES`
 - `CHAT_MAX_CONTEXT_CHARS`

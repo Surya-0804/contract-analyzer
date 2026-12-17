@@ -1,13 +1,16 @@
 import { useState, type DragEvent, type ChangeEvent } from "react";
 import { UploadCloud } from "lucide-react";
+import { MAX_FILE_SIZE_BYTES } from "../../api/analyzeContract";
 
 interface UploadDropzoneProps {
   onFileSelected: (file: File) => Promise<void>;
+  onLoadSample?: () => void;
   isBusy: boolean;
 }
 
 export function UploadDropzone({
   onFileSelected,
+  onLoadSample,
   isBusy,
 }: UploadDropzoneProps) {
   const [isDragging, setIsDragging] = useState(false);
@@ -48,11 +51,27 @@ export function UploadDropzone({
           We validate the file type and size locally, then extract clauses,
           score risk, detect contradictions, and generate a summary report.
         </p>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", marginTop: "16px" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "12px", marginTop: "16px" }}>
           <span className="rl-button rl-button--primary">
             {isBusy ? "analyzing..." : "choose pdf"}
           </span>
-          <span className="rl-upload__hint">max 10mb</span>
+          {onLoadSample ? (
+            <button
+              type="button"
+              className="rl-button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onLoadSample();
+              }}
+              disabled={isBusy}
+            >
+              try sample contract
+            </button>
+          ) : null}
+          <span className="rl-upload__hint">
+            max {(MAX_FILE_SIZE_BYTES / (1024 * 1024)).toFixed(1).replace(/\.0$/, "")}mb
+          </span>
         </div>
         <input
           id="contract-upload"

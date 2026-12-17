@@ -58,6 +58,7 @@ app.add_middleware(RequestLoggingMiddleware)
 
 
 @app.get("/health")
+@app.get("/api/v1/health")
 async def health():
     return {"status": "ok"}
 

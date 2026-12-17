@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -7,6 +8,11 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _default_max_upload_bytes() -> int:
+    # Vercel serverless functions cap request bodies at 4.5 MB.
+    return 4_500_000 if os.environ.get("VERCEL") else 10 * 1024 * 1024
 
 
 class Settings(BaseSettings):
@@ -45,7 +51,15 @@ class Settings(BaseSettings):
         default=1.0,
         alias="SEGMENT_CHUNK_DELAY_SECONDS",
     )
-    max_upload_bytes: int = Field(default=10 * 1024 * 1024, alias="MAX_UPLOAD_BYTES")
+    max_upload_bytes: int = Field(
+        default_factory=_default_max_upload_bytes,
+        alias="MAX_UPLOAD_BYTES",
+    )
+    rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
+    rate_limit_window_seconds: int = Field(default=60, alias="RATE_LIMIT_WINDOW_SECONDS")
+    rate_limit_analyze_requests: int = Field(default=10, alias="RATE_LIMIT_ANALYZE_REQUESTS")
+    rate_limit_rewrite_requests: int = Field(default=30, alias="RATE_LIMIT_REWRITE_REQUESTS")
+    rate_limit_chat_requests: int = Field(default=40, alias="RATE_LIMIT_CHAT_REQUESTS")
     session_ttl_seconds: int = Field(default=3600, alias="SESSION_TTL_SECONDS")
     session_max_entries: int = Field(default=100, alias="SESSION_MAX_ENTRIES")
     chat_max_context_chars: int = Field(default=60_000, alias="CHAT_MAX_CONTEXT_CHARS")

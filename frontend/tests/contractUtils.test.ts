@@ -8,6 +8,8 @@ import {
   validatePdfFile,
 } from "../src/api/analyzeContract.ts";
 import { computeWordDiff } from "../src/utils/textDiff.ts";
+import { normalizeRoute } from "../src/utils/routes.ts";
+import type { AnalysisProgressStep } from "../src/types/contract.ts";
 
 describe("validatePdfFile", () => {
   it("accepts valid PDF files under 10MB", () => {
@@ -118,5 +120,47 @@ describe("computeWordDiff", () => {
     assert.ok(tokens.some((t) => t.type === "remove" && t.text.includes("unlimited")));
     assert.ok(tokens.some((t) => t.type === "add" && t.text.includes("capped")));
     assert.ok(tokens.some((t) => t.type === "equal" && t.text.includes("Employee")));
+  });
+});
+
+describe("analyzeContract SSE streaming", () => {
+  it("streams progress steps and returns the final result", async () => {
+    const originalFetch = globalThis.fetch;
+    const ssePayload = [
+      'data: {"event":"step","step":"ingest","status":"completed","detail":"1 page"}\n\n',
+      'data: {"event":"step","step":"segment","status":"started","detail":"Running segment"}\n\n',
+      'data: {"event":"result","data":{"clauses":[],"contradictions":[],"final_report":"# Done","total":0,"session_id":"s1"}}\n\n',
+    ].join("");
+
+    globalThis.fetch = async (input) => {
+      assert.equal(input, "/api/v1/analyze/stream");
+      return new Response(ssePayload, {
+        status: 200,
+        headers: { "Content-Type": "text/event-stream" },
+      });
+    };
+
+    const steps: AnalysisProgressStep[] = [];
+    try {
+      const file = new File(["%PDF"], "contract.pdf", { type: "application/pdf" });
+      const result = await analyzeContract(file, (step) => steps.push(step));
+      assert.equal(steps.length, 2);
+      assert.equal(steps[0].step, "ingest");
+      assert.equal(result.session_id, "s1");
+      assert.equal(result.final_report, "# Done");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+});
+
+describe("normalizeRoute", () => {
+  it("normalizes trailing slashes and falls back unknown paths to /", () => {
+    assert.equal(normalizeRoute("/"), "/");
+    assert.equal(normalizeRoute("/app/"), "/app");
+    assert.equal(normalizeRoute("/pricing"), "/pricing");
+    assert.equal(normalizeRoute("/privacy/"), "/privacy");
+    assert.equal(normalizeRoute("/terms"), "/terms");
+    assert.equal(normalizeRoute("/unknown-page"), "/");
   });
 });
